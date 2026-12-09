@@ -85,26 +85,26 @@
 ## Phase 02 — Reference Websites & Skill Routing
 
 ### Reference 1
-- **URL:** `TBD in Phase 02`
-- **Extracted Color System:** `TBD in Phase 02`
-- **Adopt:** `TBD in Phase 02`
-- **Discard:** `TBD in Phase 02`
+- **URL:** `https://store.fcbarcelona.com` (verified live)
+- **Extracted Color System:** White surfaces and white product stage; deep Barça blue `#004D98` and garnet `#A50044` used as brand accents; near-black ink for navigation and prices; gold/yellow highlight for seasonal badges. Contrast behavior: dark text on white, saturated club colors reserved for brand moments and CTAs.
+- **Adopt:** Kit-first information architecture (Home / Away / Third), three audience segments (Men / Women / Kids) repeated in the navigation, compact announcement bar for shipping thresholds, product cards that lead with the shirt photograph, and clean typographic hierarchy with prices aligned in tabular figures.
+- **Discard:** The very deep mega-menu with dozens of repeated links, seasonal promotional clutter, and large auto-playing promo carousels that bury the catalog.
 
 ### Reference 2
-- **URL:** `TBD in Phase 02`
-- **Extracted Color System:** `TBD in Phase 02`
-- **Adopt:** `TBD in Phase 02`
-- **Discard:** `TBD in Phase 02`
+- **URL:** `https://www.classicfootballshirts.co.uk` (verified live)
+- **Extracted Color System:** Off-white/white surfaces, near-black ink, red brand accent for logo and sale cues, green Trustpilot trust signals. Contrast behavior: dense black-on-white catalog text with red reserved for urgency and brand recognition.
+- **Adopt:** Trust strip above the catalog (community size, review rating, shipping promise), "shop by club" discovery rail, dense but scannable product grid, editorial collection storytelling, and persistent search entry. These map directly to the CAMPO LIGA club filter and fan-vs-player education.
+- **Discard:** Aggressive discount banners, pop-ups, and an overwhelming number of competing carousels; the showcase needs calm editorial confidence, not clearance-sale noise.
 
 ### Reference 3
-- **URL:** `TBD in Phase 02`
-- **Extracted Color System:** `TBD in Phase 02`
-- **Adopt:** `TBD in Phase 02`
-- **Discard:** `TBD in Phase 02`
+- **URL:** `https://www.prodirectsport.com` (verified live)
+- **Extracted Color System:** White/light-grey surfaces, black ink, high-energy volt/neon accent for sporting cues, red for reductions. Contrast behavior: strong black-on-white typography with saturated accents used sparingly for action and category energy.
+- **Adopt:** Bold category tiles, sticky utility header, sport-editorial rhythm (large type + generous whitespace), and clear separation between discovery (categories) and conversion (search, cart).
+- **Discard:** Long promotional marquees, app-download interruptions, and multi-level mega-menus unsuited to a focused two-locale storefront.
 
 ### Specialized Skill Routing Log
-- **Archive / Marketplace Skills Used:** `none`
-- **Official Docs Fallback Decisions:** `none`
+- **Archive / Marketplace Skills Used:** `none` — the project scope (Next.js storefront, design system, Stripe/Supabase adapters) is fully covered by the phase-whitelisted skills and official documentation; no Remotion/3D/audio/PDF capability was required.
+- **Official Docs Fallback Decisions:** Next.js 16 App Router + `proxy.ts` conventions, Tailwind CSS v4 `@theme` tokens, Stripe Checkout `expires_at` semantics, and Supabase RLS/RPC patterns were validated against official documentation during implementation; no marketplace skill met the trust/install thresholds to replace them.
 
 ---
 
