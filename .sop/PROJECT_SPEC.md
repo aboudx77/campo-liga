@@ -109,8 +109,8 @@
 ---
 
 ## Phase 03 — Assets, Data Layer & Compliance Checklist
-- **Data Layer Pattern (`data/` or service adapter):** `TBD in Phase 03`
-- **Media Optimization (`WebP` + ratio match):** `TBD in Phase 03`
-- **Brand Meta Assets (`Favicon`, `Apple Touch Icon`, `OG 1200x630`):** `TBD in Phase 03`
-- **Legal Pages & Jurisdiction (`KVKK` / `Mesafeli Satis` / `GDPR` / `N/A for showcase`):** `TBD in Phase 03`
-- **Env & RLS Readiness:** `TBD in Phase 03`
+- **Data Layer Pattern (`data/` or service adapter):** `Typed CatalogRepository/InventoryRepository contracts in src/lib/services with local showcase adapter (src/lib/catalog data: 10 clubs, 22 products, 616 variants); Supabase adapter is drop-in via same contracts`
+- **Media Optimization (`WebP` + ratio match):** `22 jersey WebP renditions (900x1000, quality 90) generated from SVG masters with sharp, plus responsive studio imagery paths; brand lockups/crest as SVG`
+- **Brand Meta Assets (`Favicon`, `Apple Touch Icon`, `OG 1200x630`):** `public/brand/favicon.svg, apple-icon.png (180x180), og-image.png (1200x630); referenced in locale generateMetadata icons/openGraph/twitter`
+- **Legal Pages & Jurisdiction (`KVKK` / `Mesafeli Satis` / `GDPR` / `N/A for showcase`):** `Turkish-market showcase policies in Arabic & Turkish: /[locale]/policies/shipping (shipping, 1,000 TRY threshold, 60 TRY flat) and /[locale]/policies/terms (demo nature, payment, cancellation, IP)`
+- **Env & RLS Readiness:** `.env.example documents all keys; supabase/migrations/0001_init.sql applies RLS to 8 tables + is_admin() guard + atomic RPCs (create_order/reserve, confirm_order_payment, release_expired_reservations, cancel_order, update_shipment_stage, admin_update_stock) with CHECK (stock_qty >= 0); supabase/seed.sql deterministic`

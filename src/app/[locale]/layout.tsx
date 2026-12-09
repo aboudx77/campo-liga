@@ -39,12 +39,35 @@ export async function generateMetadata({
     },
     description: dictionary.brand.tagline,
     applicationName: dictionary.brand.latin,
+    icons: {
+      icon: [{ url: "/brand/favicon.svg", type: "image/svg+xml" }],
+      shortcut: "/brand/favicon.svg",
+      apple: [{ url: "/brand/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    },
     openGraph: {
       title: `${dictionary.brand.name} — ${dictionary.brand.latin}`,
-      description: dictionary.brand.tagline,
+      description: dictionary.brand.description,
       type: "website",
       locale: locale === "ar" ? "ar_TR" : "tr_TR",
       siteName: dictionary.brand.latin,
+      images: [
+        {
+          url: "/brand/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: `${dictionary.brand.latin} — ${dictionary.brand.tagline}`,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${dictionary.brand.name} — ${dictionary.brand.latin}`,
+      description: dictionary.brand.tagline,
+      images: ["/brand/og-image.png"],
+    },
+    robots: {
+      index: true,
+      follow: true,
     },
   };
 }

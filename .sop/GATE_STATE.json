@@ -2,7 +2,7 @@
   "sop_version": "1.0.0",
   "project_mode": "showcase",
   "initialized_at": "2026-12-09T23:16:01.291Z",
-  "current_phase": "03",
+  "current_phase": "04",
   "phase_order": [
     "00",
     "01",
@@ -59,16 +59,21 @@
     },
     "03": {
       "slug": "assets-compliance",
-      "status": "in_progress",
-      "script_result": null,
-      "approved_by_user": false,
-      "approved_at": null,
-      "git_commit": null,
+      "status": "approved",
+      "script_result": {
+        "passed": true,
+        "script": "check-assets-content.mjs --stage assets",
+        "summary": "Assets, dictionaries, meta icons, catalog data layer, Supabase RLS/RPC schema and bilingual legal pages verified",
+        "timestamp": "2026-12-09T23:39:07.880Z"
+      },
+      "approved_by_user": true,
+      "approved_at": "2026-12-09T23:39:07.949Z",
+      "git_commit": "gate(03): assets-compliance verified & approved",
       "override_reason": null
     },
     "04": {
       "slug": "foundation-tokens",
-      "status": "locked",
+      "status": "in_progress",
       "script_result": null,
       "approved_by_user": false,
       "approved_at": null,

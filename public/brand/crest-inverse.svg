@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="CAMPO LIGA crest">
+  <defs>
+    <clipPath id="shieldClip">
+      <path d="M128 8 234 43v82c0 62-43 103-106 125C65 228 22 187 22 125V43Z"/>
+    </clipPath>
+  </defs>
+  <path d="M128 8 234 43v82c0 62-43 103-106 125C65 228 22 187 22 125V43Z" fill="#F7F6F2"/>
+  <path d="M128 22 220 51v74c0 54-37 90-92 110C73 215 36 179 36 125V51Z" fill="none" stroke="#E62E25" stroke-width="3.5"/>
+  <g clip-path="url(#shieldClip)">
+    <path d="M20 158 236 96" stroke="#E62E25" stroke-width="16" opacity="0.92"/>
+    <g fill="none" stroke="#111318" stroke-width="2.6" opacity="0.95">
+      <rect x="58" y="62" width="140" height="152" rx="2"/>
+      <path d="M58 138h140"/>
+      <circle cx="128" cy="138" r="23"/>
+      <path d="M86 62v26h84V62M86 214v-26h84v26"/>
+    </g>
+    <circle cx="128" cy="138" r="3.4" fill="#E62E25"/>
+  </g>
+</svg>

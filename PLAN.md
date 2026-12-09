@@ -158,7 +158,7 @@ D:\Shirts website\
   - تصميم **Brand Kit الكامل لـ CAMPO LIGA** (`LogoMark` درع SVG، `LogoLockup` عربي/تركي فاتح/داكن/أحادي، `favicon.svg`، `og-image`).
   - توليد **صور استوديو متناسقة وعالية الجودة** لأطقم 8–10 أندية إسبانية في `public/jerseys/`.
   - بناء مكون **`JerseyImage`** مع **Fallback SVG نظيف بألوان النادي (`primary_hex`) واختصاره (`short_code`)**.
-  - كتابة القواميس الكاملة `messages/ar.json` و `messages/tr.json` ومحتوى الصفحات القانونية (`/policies/shipping` و `/policies/terms`) خالية تماماً من أي نصوص تجريبية (`Lorem ipsum`).
+  - كتابة القواميس الكاملة `messages/ar.json` و `messages/tr.json` ومحتوى الصفحات القانونية (`/policies/shipping` و `/policies/terms`) خالية تماماً من النصوص التجريبية أو الحشو اللاتيني الوهمي.
 - **سكربت التحقق:** `node "<SKILL_ROOT>/scripts/check-assets-content.mjs"` + `gate-manager.mjs pass 03`.
 - **بوابة التوقف:** تقرير توقف عربي ← موافقتك ← `gate-manager.mjs approve 03 --commit`.
 
