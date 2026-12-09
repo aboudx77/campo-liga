@@ -70,13 +70,15 @@
 ---
 
 ## Phase 01 — Tech Stack & i18n Architecture
-- **Frontend Framework:** `TBD in Phase 01`
-- **Styling & UI System:** `TBD in Phase 01`
-- **Database / Storage:** `TBD in Phase 01`
-- **Auth / Payments / Email / Cache:** `TBD in Phase 01`
-- **Analytics & Monitoring:** `TBD in Phase 01`
-- **i18n Strategy & Rationale:** `TBD in Phase 01`
-- **Anti-Over-Engineering Justification:** `TBD in Phase 01`
+- **Frontend Framework:** Next.js 16.5.1 (App Router, Turbopack dev) + React 19.3.1 + TypeScript 5.9.3 strict; route handlers for API, server components for catalog reads, client components only for cart/checkout/admin interactions.
+- **Styling & UI System:** Tailwind CSS 4.3.5 + `@tailwindcss/postcss` + CSS custom-property design tokens (60/30/10 Bernabéu Editorial); self-hosted `@fontsource` 5.3.1 packages (IBM Plex Sans Arabic, Plus Jakarta Sans, JetBrains Mono); lucide-react 1.89.0 icons; no component framework to keep the identity custom.
+- **Database / Storage:** `src/services/` adapter layer. Showcase Local Engine = seeded TypeScript/JSON data + async mutex + 30-minute reservations + optional file persistence in `.data/` for local dev (in-memory on serverless). Drop-in Supabase PostgreSQL adapters (`@supabase/supabase-js` 2.120.0) with SQL migrations, RLS, and atomic RPCs in `supabase/`.
+- **Auth / Payments / Email / Cache:** Auth: showcase HMAC-signed httpOnly cookie sessions (Node `crypto`) + Demo Quick Login; Supabase Auth drop-in adapter. Payments: `PaymentProvider` contract with Stripe 23.3.0 Checkout Test Mode + signed webhook, and `MockPaymentProvider` automatic fallback. Email: none (out of scope v1). Cache/rate-limit: none (showcase; in-process mutex only).
+- **Analytics & Monitoring:** None in showcase mode (no Phase 00 requirement); Vercel Analytics may be enabled at release without code changes.
+- **i18n Strategy & Rationale:** Next.js `[locale]` App Router segment with static typed dictionaries `messages/ar.json` and `messages/tr.json`; `proxy.ts` (Next.js 16 filename) redirects `/` to `/ar`, enforces locale prefixes, and guards `/admin` + `/account`; `dir="rtl"` for `ar` and `dir="ltr"` for `tr` with CSS logical properties; instant switch preserves the current route. `next-intl` rejected: two locales and static dictionaries do not justify an extra runtime dependency.
+- **Anti-Over-Engineering Justification:** Every dependency maps to a Phase 00 requirement: Next/React/Tailwind (storefront + SEO + design system), Zustand (guest cart merge), Zod (checkout/API validation), lucide (UI icons), Stripe/Supabase (drop-in production adapters shipped in showcase), Vitest/Playwright (shipping rule + race-condition verification). No CMS, no email service, no Redis, no state framework beyond cart, no UI kit, no animation library.
+- **Package Manager:** pnpm 12.4.2 (mandatory, verified). Node.js 24.19.0.
+- **Testing:** Vitest 5.1.2 (domain rules: shipping 999/1000/1001, pricing in kuruş, tracking format, inventory reservation logic) + Playwright 1.65.2 (locale switching, checkout, guest-cart merge, self-cancel, admin tracking update, last-item race).
 
 ---
 

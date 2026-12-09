@@ -2,7 +2,7 @@
   "sop_version": "1.0.0",
   "project_mode": "showcase",
   "initialized_at": "2026-12-09T23:16:01.291Z",
-  "current_phase": "01",
+  "current_phase": "02",
   "phase_order": [
     "00",
     "01",
@@ -31,16 +31,21 @@
     },
     "01": {
       "slug": "tech-stack",
-      "status": "in_progress",
-      "script_result": null,
-      "approved_by_user": false,
-      "approved_at": null,
-      "git_commit": null,
+      "status": "approved",
+      "script_result": {
+        "passed": true,
+        "script": "verified-script",
+        "summary": "Tech stack and i18n architecture documented; pnpm verified; Next.js scaffold builds clean",
+        "timestamp": "2026-12-09T23:28:07.182Z"
+      },
+      "approved_by_user": true,
+      "approved_at": "2026-12-09T23:28:07.386Z",
+      "git_commit": "gate(01): tech-stack verified & approved",
       "override_reason": null
     },
     "02": {
       "slug": "reference-skills",
-      "status": "locked",
+      "status": "in_progress",
       "script_result": null,
       "approved_by_user": false,
       "approved_at": null,

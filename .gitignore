@@ -1,6 +1,32 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Showcase local persistence
+.data/
+
+# Testing
+playwright-report/
+test-results/
+coverage/
+
+# Vercel
+.vercel
+
 # Web Engineering SOP evidence & secret protection (keep spec, gate state, and .env.example tracked)
 .sop/evidence/
 .env
 .env.local
 .env*.local
 !.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db

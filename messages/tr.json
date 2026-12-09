@@ -1,0 +1,32 @@
+{
+  "brand": {
+    "name": "CAMPO LIGA",
+    "latin": "CAMPO LIGA",
+    "tagline": "LaLiga formaları, tribün ruhuyla."
+  },
+  "nav": {
+    "home": "Ana Sayfa",
+    "shop": "Mağaza",
+    "track": "Sipariş Takibi",
+    "account": "Hesabım",
+    "admin": "Yönetim",
+    "cart": "Sepet",
+    "login": "Giriş Yap",
+    "logout": "Çıkış Yap"
+  },
+  "common": {
+    "freeShipping": "1.000 ₺ üzeri siparişlerde ücretsiz kargo",
+    "language": "Dil",
+    "currency": "₺",
+    "loading": "Yükleniyor…",
+    "close": "Kapat",
+    "viewAll": "Tümünü Gör"
+  },
+  "home": {
+    "eyebrow": "2026/27 Sezonu",
+    "title": "Ligayı giy.",
+    "subtitle": "LaLiga kulüplerinin taraftar ve oyuncu formaları — erkek, kadın ve çocuk.",
+    "cta": "Formaları Keşfet",
+    "secondaryCta": "Siparişini Takip Et"
+  }
+}
