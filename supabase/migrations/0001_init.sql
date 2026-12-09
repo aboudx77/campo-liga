@@ -1,5 +1,6 @@
 -- CAMPO LIGA — showcase storefront schema (Supabase / PostgreSQL).
--- Money is stored as integer Turkish lira (TRY), tax included.
+-- Money is stored as integer kuruş (1 TRY = 100 kuruş), tax included.
+-- 100,000 kuruş = 1,000 TRY free-shipping threshold; 6,000 kuruş = 60 TRY flat.
 -- Run with: supabase db push (or psql -f).
 
 create extension if not exists pgcrypto;
@@ -154,7 +155,7 @@ create table if not exists public.product_variants (
   category public.product_category not null,
   version public.product_version not null,
   size text not null,
-  price_try integer not null check (price_try > 0),
+  price_kurus integer not null check (price_kurus > 0),
   stock_qty integer not null default 0 check (stock_qty >= 0),
   reserved_qty integer not null default 0 check (reserved_qty >= 0),
   updated_at timestamptz not null default now(),
@@ -213,9 +214,9 @@ create table if not exists public.orders (
   user_id uuid references public.profiles (id) on delete set null,
   email text not null,
   status public.order_status not null default 'pending_payment',
-  subtotal_try integer not null check (subtotal_try >= 0),
-  shipping_try integer not null check (shipping_try >= 0),
-  total_try integer not null check (total_try >= 0),
+  subtotal_kurus integer not null check (subtotal_kurus >= 0),
+  shipping_kurus integer not null check (shipping_kurus >= 0),
+  total_kurus integer not null check (total_kurus >= 0),
   tracking_code text unique,
   idempotency_key uuid not null unique,
   stripe_session_id text,
@@ -233,8 +234,8 @@ create table if not exists public.orders (
   delivered_at timestamptz,
   cancelled_at timestamptz,
   updated_at timestamptz not null default now(),
-  check (total_try = subtotal_try + shipping_try),
-  check (shipping_try = case when subtotal_try >= 1000 then 0 else 60 end)
+  check (total_kurus = subtotal_kurus + shipping_kurus),
+  check (shipping_kurus = case when subtotal_kurus >= 100000 then 0 else 6000 end)
 );
 
 create index if not exists orders_user_idx on public.orders (user_id, placed_at desc);
@@ -253,7 +254,7 @@ create table if not exists public.order_items (
   category public.product_category not null,
   version public.product_version not null,
   size text not null,
-  unit_price_try integer not null check (unit_price_try > 0),
+  unit_price_kurus integer not null check (unit_price_kurus > 0),
   quantity integer not null check (quantity between 1 and 10)
 );
 
@@ -363,9 +364,9 @@ begin
       'tracking_code', v_existing.tracking_code,
       'status', v_existing.status,
       'reservation_expires_at', v_existing.reservation_expires_at,
-      'subtotal_try', v_existing.subtotal_try,
-      'shipping_try', v_existing.shipping_try,
-      'total_try', v_existing.total_try,
+      'subtotal_kurus', v_existing.subtotal_kurus,
+      'shipping_kurus', v_existing.shipping_kurus,
+      'total_kurus', v_existing.total_kurus,
       'idempotent_replay', true
     );
   end if;
@@ -405,15 +406,15 @@ begin
       raise exception 'STOCK_CONFLICT:%', v_variant.sku using errcode = 'P0001';
     end if;
 
-    v_subtotal := v_subtotal + (v_variant.price_try * v_qty);
+    v_subtotal := v_subtotal + (v_variant.price_kurus * v_qty);
   end loop;
 
-  v_shipping := case when v_subtotal >= 1000 then 0 else 60 end;
+  v_shipping := case when v_subtotal >= 100000 then 0 else 6000 end;
   v_total := v_subtotal + v_shipping;
   v_tracking := public.generate_tracking_code();
 
   insert into public.orders (
-    user_id, email, status, subtotal_try, shipping_try, total_try,
+    user_id, email, status, subtotal_kurus, shipping_kurus, total_kurus,
     tracking_code, idempotency_key, reservation_expires_at,
     shipping_name, shipping_phone, shipping_city, shipping_district,
     shipping_address, shipping_postal_code, notes
@@ -446,12 +447,12 @@ begin
 
     insert into public.order_items (
       order_id, variant_id, sku, product_name_ar, product_name_tr,
-      image_path, category, version, size, unit_price_try, quantity
+      image_path, category, version, size, unit_price_kurus, quantity
     ) values (
       v_order_id, v_variant.id, v_variant.sku,
       v_product.name_ar, v_product.name_tr, v_product.image_path,
       v_variant.category, v_variant.version, v_variant.size,
-      v_variant.price_try, v_qty
+      v_variant.price_kurus, v_qty
     );
 
     update public.product_variants
@@ -467,9 +468,9 @@ begin
     'tracking_code', v_tracking,
     'status', 'pending_payment',
     'reservation_expires_at', v_expires,
-    'subtotal_try', v_subtotal,
-    'shipping_try', v_shipping,
-    'total_try', v_total,
+    'subtotal_kurus', v_subtotal,
+    'shipping_kurus', v_shipping,
+    'total_kurus', v_total,
     'items', v_count,
     'idempotent_replay', false
   );

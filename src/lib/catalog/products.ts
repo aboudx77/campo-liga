@@ -59,13 +59,14 @@ function seedStock(sku: string): number {
 }
 
 function priceFor(tier: number, category: Category, version: Version): number {
-  const kidsDiscount = category === "kids" ? 40 : 0;
+  // Canonical money unit: kuruş. Fan 75,000-83,000; player 115,000-127,000.
+  const kidsDiscount = category === "kids" ? 4000 : 0;
   if (version === "fan") {
-    const tierAdd = tier === 1 ? 40 : tier === 2 ? 20 : 0;
-    return 790 + tierAdd - kidsDiscount;
+    const tierAdd = tier === 1 ? 4000 : tier === 2 ? 2000 : 0;
+    return 79000 + tierAdd - kidsDiscount;
   }
-  const tierAdd = tier === 1 ? 80 : tier === 2 ? 40 : 0;
-  return 1190 + tierAdd - kidsDiscount;
+  const tierAdd = tier === 1 ? 8000 : tier === 2 ? 4000 : 0;
+  return 119000 + tierAdd - kidsDiscount;
 }
 
 function buildVariants(clubSlug: string, kit: Kit): ProductVariant[] {
@@ -87,7 +88,7 @@ function buildVariants(clubSlug: string, kit: Kit): ProductVariant[] {
           category,
           version,
           size,
-          price: priceFor(club.tier, category, version),
+          priceKurus: priceFor(club.tier, category, version),
           stock: seedStock(sku),
         });
       }
@@ -148,7 +149,7 @@ export function lowestPrice(product: Product, version?: Version): number {
     ? product.variants.filter((variant) => variant.version === version)
     : product.variants;
   return variants.reduce(
-    (min, variant) => Math.min(min, variant.price),
+    (min, variant) => Math.min(min, variant.priceKurus),
     Number.POSITIVE_INFINITY,
   );
 }

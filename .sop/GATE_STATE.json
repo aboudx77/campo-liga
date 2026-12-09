@@ -2,7 +2,7 @@
   "sop_version": "1.0.0",
   "project_mode": "showcase",
   "initialized_at": "2026-12-09T23:16:01.291Z",
-  "current_phase": "04",
+  "current_phase": "05",
   "phase_order": [
     "00",
     "01",
@@ -73,16 +73,21 @@
     },
     "04": {
       "slug": "foundation-tokens",
-      "status": "in_progress",
-      "script_result": null,
-      "approved_by_user": false,
-      "approved_at": null,
-      "git_commit": null,
+      "status": "approved",
+      "script_result": {
+        "passed": true,
+        "script": "pnpm build",
+        "summary": "Foundation, 60/30/10 tokens, typography, RTL shell, branded error pages, design-system page, business rules, showcase service engine with 30-min reservations, Stripe/mock payment adapters, and 22 unit tests",
+        "timestamp": "2026-12-09T23:48:13.212Z"
+      },
+      "approved_by_user": true,
+      "approved_at": "2026-12-09T23:48:13.369Z",
+      "git_commit": "gate(04): foundation-tokens verified & approved",
       "override_reason": null
     },
     "05": {
       "slug": "ui-construction",
-      "status": "locked",
+      "status": "in_progress",
       "script_result": null,
       "approved_by_user": false,
       "approved_at": null,

@@ -1,5 +1,5 @@
 -- CAMPO LIGA — deterministic showcase seed for Supabase.
--- Prices mirror src/lib/catalog/products.ts (fan 750-830, player 1150-1270 TRY).
+-- Prices mirror src/lib/catalog/products.ts in kuruş (fan 75,000-83,000; player 115,000-127,000).
 
 insert into public.clubs
   (slug, short_code, name_ar, name_tr, city_ar, city_tr, primary_hex, secondary_hex, tier)
@@ -79,7 +79,7 @@ base as (
   cross join (values ('fan'::public.product_version), ('player'::public.product_version)) as v (version)
 )
 insert into public.product_variants
-  (product_id, sku, category, version, size, price_try, stock_qty)
+  (product_id, sku, category, version, size, price_kurus, stock_qty)
 select
   product_id,
   sku,
@@ -88,11 +88,11 @@ select
   size,
   case
     when version = 'fan' then
-      790 + case tier when 1 then 40 when 2 then 20 else 0 end
-      - case when category = 'kids' then 40 else 0 end
+      79000 + case tier when 1 then 4000 when 2 then 2000 else 0 end
+      - case when category = 'kids' then 4000 else 0 end
     else
-      1190 + case tier when 1 then 80 when 2 then 40 else 0 end
-      - case when category = 'kids' then 40 else 0 end
+      119000 + case tier when 1 then 8000 when 2 then 4000 else 0 end
+      - case when category = 'kids' then 4000 else 0 end
   end,
   case
     when abs(hashtext(sku)::bigint) % 23 = 0 then 0

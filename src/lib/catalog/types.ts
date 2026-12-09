@@ -34,8 +34,8 @@ export interface ProductVariant {
   category: Category;
   version: Version;
   size: Size;
-  /** Unit price in Turkish lira (integer). */
-  price: number;
+  /** Unit price in kuruş (1 TRY = 100 kuruş) for money-safe arithmetic. */
+  priceKurus: number;
   /** Seed stock for showcase mode; live stock comes from the inventory service. */
   stock: number;
 }

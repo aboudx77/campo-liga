@@ -1,23 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #f7f6f2;
-  --bg-surface: #ffffff;
+  /* 60 / 30 / 10 — Bernabéu Editorial */
+  --bg-canvas: #f7f6f2; /* 60% */
+  --bg-surface: #ffffff; /* 30% */
   --bg-stage: #efede6;
   --border-subtle: #e4e1d8;
-  --ink-primary: #111318;
+  --ink-primary: #111318; /* 30% */
   --surface-dark: #1e222b;
   --ink-muted: #5b616e;
-  --accent-primary: #e62e25;
-  --accent-hover: #c9231b;
+  --brand-accent: #e62e25; /* 10% brand moments */
+  --accent-primary: #b9231b; /* AA-safe interactive accent */
+  --accent-hover: #991b14;
   --accent-soft: #fff0ef;
   --status-success: #15803d;
   --status-warning: #b45309;
   --status-error: #b91c1c;
   --status-info: #1d4ed8;
-  --font-ar: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
-  --font-latin: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Courier New", monospace;
+  --font-stack-ar: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-stack-latin: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font-stack-mono: "JetBrains Mono", "Courier New", monospace;
 }
 
 @theme inline {
@@ -28,6 +30,7 @@
   --color-ink: var(--ink-primary);
   --color-dark: var(--surface-dark);
   --color-muted: var(--ink-muted);
+  --color-brand: var(--brand-accent);
   --color-accent: var(--accent-primary);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
@@ -35,9 +38,41 @@
   --color-warning: var(--status-warning);
   --color-error: var(--status-error);
   --color-info: var(--status-info);
-  --font-sans: var(--font-ar);
-  --font-latin: var(--font-latin);
-  --font-mono: var(--font-mono);
+  --font-sans: var(--font-stack-ar);
+  --font-latin: var(--font-stack-latin);
+  --font-mono: var(--font-stack-mono);
+
+  /* Typography scale */
+  --text-display: clamp(2.75rem, 7vw, 5.25rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.035em;
+  --text-h1: clamp(2.25rem, 4.5vw, 3.5rem);
+  --text-h1--line-height: 1.08;
+  --text-h1--letter-spacing: -0.03em;
+  --text-h2: clamp(1.75rem, 3vw, 2.5rem);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.25rem, 2vw, 1.5rem);
+  --text-h3--line-height: 1.3;
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--line-height: 1;
+  --text-eyebrow--letter-spacing: 0.2em;
+
+  /* Shape & depth */
+  --radius-xs: 0.375rem;
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(17, 19, 24, 0.04), 0 14px 36px -20px rgba(17, 19, 24, 0.22);
+  --shadow-lift: 0 28px 70px -28px rgba(17, 19, 24, 0.35);
+
+  /* Rhythm & motion */
+  --spacing-gutter: 1.25rem;
+  --spacing-section: clamp(4rem, 8vw, 7rem);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+  --duration-slow: 420ms;
 }
 
 * {
@@ -49,21 +84,22 @@ html {
   color: var(--ink-primary);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
 }
 
 body {
   min-height: 100dvh;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
-  font-family: var(--font-ar);
+  font-family: var(--font-stack-ar);
 }
 
 html[lang="tr"] body {
-  font-family: var(--font-latin);
+  font-family: var(--font-stack-latin);
 }
 
 ::selection {
-  background-color: var(--accent-primary);
+  background-color: var(--brand-accent);
   color: #ffffff;
 }
 
@@ -72,12 +108,43 @@ html[lang="tr"] body {
   outline-offset: 3px;
 }
 
+@layer components {
+  .eyebrow {
+    font-family: var(--font-stack-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+  }
+
+  .card-surface {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .hairline-grid {
+    background-image:
+      linear-gradient(to right, rgba(17, 19, 24, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(17, 19, 24, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  .stage-spotlight {
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 38%, rgba(255, 255, 255, 0.95), transparent 72%),
+      var(--bg-stage);
+  }
+}
+
 .tabular {
   font-variant-numeric: tabular-nums;
 }
 
 .tracking-code {
-  font-family: var(--font-mono);
+  font-family: var(--font-stack-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
 }

@@ -44,7 +44,7 @@
 - **Details:** Protected `/[locale]/admin` dashboard with role-based access (customer / admin). KPI grid (revenue, orders, low stock), inventory management per SKU (category x version x size) with concurrency-safe edits, product management with `JerseyImage` fallback, order management, and shipment stage + current geographic location editor that updates the public tracking timeline instantly. Demo Quick Login provides one-click customer/admin sessions in showcase mode, gated by `NEXT_PUBLIC_DEMO_MODE`.
 
 ### 8. Logo Status
-- **Logo Readiness:** `needs-rebuilding` (CAMPO LIGA is a new brand identity: geometric SVG crest + Arabic/Latin wordmark, light/dark/mono lockups, favicon, and OG image will be designed from scratch in Phase 03)
+- **Logo Readiness:** `ready` — geometric SVG crest + Arabic/Latin wordmark, light/dark/mono lockups, favicon, Apple touch icon and OG image delivered in `public/brand/` (Phase 03)
 - **Logo Assets Note:** Deliverables land in `public/brand/`: `crest.svg`, `lockup-light.svg`, `lockup-dark.svg`, `lockup-mono.svg`, `favicon.svg`, `og-image.png`. No legacy logo files exist in the repository.
 
 ---
@@ -114,3 +114,17 @@
 - **Brand Meta Assets (`Favicon`, `Apple Touch Icon`, `OG 1200x630`):** `public/brand/favicon.svg, apple-icon.png (180x180), og-image.png (1200x630); referenced in locale generateMetadata icons/openGraph/twitter`
 - **Legal Pages & Jurisdiction (`KVKK` / `Mesafeli Satis` / `GDPR` / `N/A for showcase`):** `Turkish-market showcase policies in Arabic & Turkish: /[locale]/policies/shipping (shipping, 1,000 TRY threshold, 60 TRY flat) and /[locale]/policies/terms (demo nature, payment, cancellation, IP)`
 - **Env & RLS Readiness:** `.env.example documents all keys; supabase/migrations/0001_init.sql applies RLS to 8 tables + is_admin() guard + atomic RPCs (create_order/reserve, confirm_order_payment, release_expired_reservations, cancel_order, update_shipment_stage, admin_update_stock) with CHECK (stock_qty >= 0); supabase/seed.sql deterministic`
+
+---
+
+## Phase 04 — Foundation, Tokens, Design System & Service Engine
+- **Typography & Fonts:** `Self-hosted @fontsource: IBM Plex Sans Arabic 400-700 (Arabic), Plus Jakarta Sans 400-800 (Latin), JetBrains Mono 400-600 (codes); font-display swap via fontsource; Turkish body switches to Plus Jakarta Sans through html[lang="tr"]`
+- **Design Tokens:** `globals.css defines 60/30/10 colors, #E62E25 brand accent + AA-safe #B9231B interactive accent (6.3:1 on white), semantic surfaces/status colors, fluid display/h1/h2/h3 scale, radii, shadows, spacing-section, easing/duration, reduced-motion reset`
+- **RTL / LTR Architecture:** `<html lang dir>` from locale config; logical utilities only (ms/me/ps/pe/start/end); zero physical ml/mr/left/right classes in src (verified by rg); icons mirror with rtl:rotate-180 where directional`
+- **Branded Error States:** `/[locale]/not-found.tsx (client, locale-aware 404 with recovery links), /[locale]/error.tsx (reset boundary), global-error.tsx (self-contained inline bilingual fallback)`
+- **Business Rules:** `src/lib/business: pricing.ts (kuruş integers + ar/tr formatting), shipping.ts (100,000 kuruş free / 6,000 flat + progress), tracking.ts (CL-YYYY-XXXX validation, 5 stages, cancel guard)`
+- **UI Primitives:** `src/components/ui: Button, Badge, Field/Input/Textarea/Select, Alert, EmptyState, Progress, QuantityStepper, SectionHeading, Skeleton; accessible labels and logical properties`
+- **Service Engine (Showcase):** `src/lib/services/local: seeded 3 demo users, 3 demo orders (CL-2026-4821 / CL-2026-9154 / CL-2026-3307), 616 stock rows, atomic 30-min reservations, idempotency replay, StockConflictError, mock confirmation, auto-release, needs_refund guard, customer cancel before packing, admin shipment/stock updates; signed httpOnly demo sessions`
+- **Plug-and-Play Adapters:** `CatalogRepository/InventoryRepository contracts; StripePaymentProvider (Checkout expires_at ≈ reservation window, webhook-driven confirmation) + MockPaymentProvider; Supabase server/admin clients ready for RLS RPCs`
+- **Live Design System Page:** `/[locale]/design-system documents palette, typography, components, shipping thresholds, and tracking stages (robots noindex)`
+- **Verification:** `pnpm typecheck PASS; pnpm lint 0 errors; pnpm test 22/22 PASS; pnpm build PASS with /[locale], design-system, policy routes`
