@@ -1,0 +1,6 @@
+# Web Engineering SOP evidence & secret protection (keep spec, gate state, and .env.example tracked)
+.sop/evidence/
+.env
+.env.local
+.env*.local
+!.env.example

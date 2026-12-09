@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 اتجاهات لونية (60/30/10) — متجر تيشرتات الدوري الإسباني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px 2px;
+    }
+    .topbar-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted-foreground, #64748b);
+    }
+    .lang-toggle {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid var(--border, #d4d4d8);
+      overflow: hidden;
+      background: var(--card, #ffffff);
+    }
+    .lang-toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--muted-foreground, #52525b);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .lang-toggle button.active {
+      background: var(--foreground, #111318);
+      color: var(--background, #ffffff);
+    }
+
+    .dir-card {
+      border-radius: 14px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 14px;
+      border: 1px solid rgba(128, 128, 128, 0.22);
+    }
+    @media (max-width: 600px) {
+      .dir-card { grid-template-columns: 1fr; }
+    }
+
+    .info-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dir-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .dir-num {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .dir-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .dir-sub {
+      font-size: 11.5px;
+      margin-top: 3px;
+      opacity: 0.8;
+    }
+
+    /* 60/30/10 visual bar */
+    .ratio-bar {
+      display: flex;
+      height: 22px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(128, 128, 128, 0.25);
+    }
+    .seg-60 { width: 60%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .seg-30 { width: 30%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .seg-10 { width: 10%; display: flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .swatch {
+      border-radius: 8px;
+      padding: 6px 7px;
+      border: 1px solid rgba(128, 128, 128, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .swatch-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      flex-shrink: 0;
+    }
+    .swatch-pct {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .swatch-hex {
+      font-family: 'Plus Jakarta Sans', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: isolate;
+      align-self: flex-start;
+    }
+    .swatch-role {
+      font-size: 9.5px;
+      opacity: 0.76;
+    }
+
+    /* Live Mini Storefront Preview */
+    .preview-shell {
+      border-radius: 11px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border: 1px solid rgba(128, 128, 128, 0.22);
+    }
+    .mini-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      font-size: 11px;
+    }
+    .nav-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9.5px;
+      font-weight: 600;
+    }
+    .track-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: 'Plus Jakarta Sans', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .mini-product {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 10px;
+      padding: 9px;
+      border-radius: 9px;
+      align-items: center;
+    }
+    .jersey-box {
+      height: 76px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .ver-badge {
+      position: absolute;
+      top: 5px;
+      inset-inline-start: 5px;
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+    }
+    .prod-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .prod-club {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.72;
+    }
+    .prod-name {
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .prod-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .price {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+    .cta-btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: default;
+    }
+
+    .ship-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .ship-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ship-track {
+      height: 5px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .ship-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+    }
+
+    /* === DIRECTION 1: Bernabeu Editorial (Light + Obsidian + La Liga Coral) === */
+    .d1 { background: #F7F6F2; color: #111318; }
+    .d1 .dir-num { background: #E62E25; color: #FFFFFF; }
+    .d1 .swatch { background: #FFFFFF; }
+    .d1 .preview-shell { background: #EFEDE6; }
+    .d1 .mini-nav { background: #111318; color: #F7F6F2; }
+    .d1 .track-pill { background: rgba(230, 46, 37, 0.2); color: #FF7B73; border: 1px solid rgba(255, 92, 84, 0.45); }
+    .d1 .mini-product { background: #FFFFFF; border: 1px solid #E4E1D8; }
+    .d1 .jersey-box { background: #F3F1EB; }
+    .d1 .ver-badge { background: #111318; color: #FFFFFF; }
+    .d1 .cta-btn { background: #E62E25; color: #FFFFFF; }
+    .d1 .ship-bar-wrap { background: #FFFFFF; border: 1px solid #E4E1D8; }
+    .d1 .ship-track { background: #E6E3DA; }
+    .d1 .ship-fill { background: #E62E25; }
+
+    /* === DIRECTION 2: Noche de Estadio (Dark Night + Slate + Floodlight Volt) === */
+    .d2 { background: #0B0E14; color: #F4F6FA; }
+    .d2 .dir-num { background: #D4FF00; color: #0B0E14; }
+    .d2 .swatch { background: #161B26; border-color: #273044; }
+    .d2 .preview-shell { background: #111622; border-color: #262F42; }
+    .d2 .mini-nav { background: #161B26; color: #F4F6FA; border: 1px solid #262F42; }
+    .d2 .track-pill { background: rgba(212, 255, 0, 0.14); color: #D4FF00; border: 1px solid rgba(212, 255, 0, 0.4); }
+    .d2 .mini-product { background: #161B26; border: 1px solid #262F42; }
+    .d2 .jersey-box { background: #0D111A; }
+    .d2 .ver-badge { background: #262F42; color: #F4F6FA; }
+    .d2 .cta-btn { background: #D4FF00; color: #0B0E14; }
+    .d2 .ship-bar-wrap { background: #161B26; border: 1px solid #262F42; }
+    .d2 .ship-track { background: #262F42; }
+    .d2 .ship-fill { background: #D4FF00; }
+
+    /* === DIRECTION 3: Catedral Real (Ivory + Midnight Navy + Championship Gold) === */
+    .d3 { background: #FAF8F4; color: #0D1B2A; }
+    .d3 .dir-num { background: #0D1B2A; color: #F3C462; }
+    .d3 .swatch { background: #FFFFFF; border-color: #E5DFD3; }
+    .d3 .preview-shell { background: #F1EDE4; border-color: #E2DACB; }
+    .d3 .mini-nav { background: #0D1B2A; color: #FAF8F4; }
+    .d3 .track-pill { background: rgba(212, 148, 30, 0.2); color: #F5C96A; border: 1px solid rgba(212, 148, 30, 0.5); }
+    .d3 .mini-product { background: #FFFFFF; border: 1px solid #E5DFD3; }
+    .d3 .jersey-box { background: #F5F1E9; }
+    .d3 .ver-badge { background: #0D1B2A; color: #F5C96A; }
+    .d3 .cta-btn { background: #D4941E; color: #0D1B2A; }
+    .d3 .ship-bar-wrap { background: #FFFFFF; border: 1px solid #E5DFD3; }
+    .d3 .ship-track { background: #E7E0D3; }
+    .d3 .ship-fill { background: #D4941E; }
+
+    /* === DIRECTION 4: Tactica Moderna (Porcelain + Carbon Graphite + Electric Cobalt) === */
+    .d4 { background: #F4F6F9; color: #141923; }
+    .d4 .dir-num { background: #1E56F0; color: #FFFFFF; }
+    .d4 .swatch { background: #FFFFFF; border-color: #DCE3EE; }
+    .d4 .preview-shell { background: #E8EEF6; border-color: #D5DFEC; }
+    .d4 .mini-nav { background: #141923; color: #F4F6F9; }
+    .d4 .track-pill { background: rgba(30, 86, 240, 0.22); color: #93B4FF; border: 1px solid rgba(96, 140, 255, 0.45); }
+    .d4 .mini-product { background: #FFFFFF; border: 1px solid #DCE3EE; }
+    .d4 .jersey-box { background: #EEF2F8; }
+    .d4 .ver-badge { background: #141923; color: #FFFFFF; }
+    .d4 .cta-btn { background: #1E56F0; color: #FFFFFF; }
+    .d4 .ship-bar-wrap { background: #FFFFFF; border: 1px solid #DCE3EE; }
+    .d4 .ship-track { background: #DCE3EE; }
+    .d4 .ship-fill { background: #1E56F0; }
+
+    /* === DIRECTION 5: Furia Iberica (Matte Charcoal + Warm Basalt + Blaze Orange) === */
+    .d5 { background: #121110; color: #F3EFEA; }
+    .d5 .dir-num { background: #FF5500; color: #121110; }
+    .d5 .swatch { background: #1F1D1B; border-color: #332F2B; }
+    .d5 .preview-shell { background: #181614; border-color: #332F2B; }
+    .d5 .mini-nav { background: #1F1D1B; color: #F3EFEA; border: 1px solid #332F2B; }
+    .d5 .track-pill { background: rgba(255, 85, 0, 0.16); color: #FF884D; border: 1px solid rgba(255, 85, 0, 0.45); }
+    .d5 .mini-product { background: #1F1D1B; border: 1px solid #332F2B; }
+    .d5 .jersey-box { background: #121110; }
+    .d5 .ver-badge { background: #332F2B; color: #F3EFEA; }
+    .d5 .cta-btn { background: #FF5500; color: #121110; }
+    .d5 .ship-bar-wrap { background: #1F1D1B; border: 1px solid #332F2B; }
+    .d5 .ship-track { background: #332F2B; }
+    .d5 .ship-fill { background: #FF5500; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="topbar-meta" data-i18n="header">مقارنة 5 اتجاهات لونية بنظام 60 / 30 / 10 — متباينة وموزونة لتيشرتات الدوري الإسباني</div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button id="btn-ar" class="active" onclick="setLang('ar')">العربية</button>
+        <button id="btn-tr" onclick="setLang('tr')">Türkçe</button>
+      </div>
+    </div>
+
+    <!-- DIRECTION 1 -->
+    <section class="dir-card d1">
+      <div class="info-col">
+        <div>
+          <div class="dir-head">
+            <div>
+              <div class="dir-title" data-i18n="d1_title">1. برنابيو التحريري — Bernabéu Editorial</div>
+              <div class="dir-sub" data-i18n="d1_sub">فاتح رياضي فاخر: طباشيري دافئ يبرز كل ألوان الأندية + مرجاني لا ليغا حاد</div>
+            </div>
+            <span class="dir-num" data-i18n="rec">موصى به ★</span>
+          </div>
+        </div>
+        <div class="ratio-bar">
+          <div class="seg-60" style="background:#F7F6F2;color:#111318;">60%</div>
+          <div class="seg-30" style="background:#111318;color:#F7F6F2;">30%</div>
+          <div class="seg-10" style="background:#E62E25;color:#FFFFFF;">10%</div>
+        </div>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#F7F6F2"></span><span class="swatch-pct">60%</span></div>
+            <span class="swatch-hex">#F7F6F2</span>
+            <span class="swatch-role" data-i18n="r60">الخلفيات</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#111318"></span><span class="swatch-pct">30%</span></div>
+            <span class="swatch-hex">#111318</span>
+            <span class="swatch-role" data-i18n="r30">الهيكل والنص</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#E62E25"></span><span class="swatch-pct">10%</span></div>
+            <span class="swatch-hex">#E62E25</span>
+            <span class="swatch-role" data-i18n="r10">اللون اللافت</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-shell">
+        <div class="mini-nav">
+          <span class="brand-lockup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L20 5.5V12.5C20 17.5 16.5 20.8 12 22C7.5 20.8 4 17.5 4 12.5V5.5L12 2Z" stroke="#E62E25" stroke-width="2.2"/><path d="M8.5 12L11 14.5L16 9.5" stroke="#F7F6F2" stroke-width="2.2" stroke-linecap="round"/></svg>
+            CAMPO LIGA
+          </span>
+          <span class="nav-pills"><span class="track-pill">LLK-4821</span></span>
+        </div>
+        <div class="mini-product">
+          <div class="jersey-box">
+            <span class="ver-badge" data-i18n="player">لاعبين</span>
+            <svg width="46" height="46" viewBox="0 0 64 64" fill="none"><path d="M22 10L10 18L15 30L21 26V54H43V26L49 30L54 18L42 10C39 14 25 14 22 10Z" fill="#FFFFFF" stroke="#111318" stroke-width="2.5"/><path d="M26 22H38M29 28H35" stroke="#E62E25" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="prod-meta">
+            <span class="prod-club" data-i18n="cat1">ريال مدريد • رجالي</span>
+            <span class="prod-name" data-i18n="p1">الطقم الأساسي 25/26 — نسخة اللاعبين</span>
+            <div class="prod-row">
+              <span class="price">1,250 ₺</span>
+              <button class="cta-btn" data-i18n="cta">أضف للسلة</button>
+            </div>
+          </div>
+        </div>
+        <div class="ship-bar-wrap">
+          <div class="ship-top">
+            <span data-i18n="free_ship">✓ مؤهل للشحن المجاني (+1,000 ₺)</span>
+            <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;">0 ₺</span>
+          </div>
+          <div class="ship-track"><div class="ship-fill"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRECTION 2 -->
+    <section class="dir-card d2">
+      <div class="info-col">
+        <div>
+          <div class="dir-head">
+            <div>
+              <div class="dir-title" data-i18n="d2_title">2. ليل الملاعب — Noche de Estadio</div>
+              <div class="dir-sub" data-i18n="d2_sub">داكن درامي بأجواء مباريات الليل + أخضر فوسفوري كهربائي خاطف للأنظار</div>
+            </div>
+            <span class="dir-num">#02</span>
+          </div>
+        </div>
+        <div class="ratio-bar">
+          <div class="seg-60" style="background:#0B0E14;color:#F4F6FA;">60%</div>
+          <div class="seg-30" style="background:#161B26;color:#F4F6FA;">30%</div>
+          <div class="seg-10" style="background:#D4FF00;color:#0B0E14;">10%</div>
+        </div>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#0B0E14"></span><span class="swatch-pct">60%</span></div>
+            <span class="swatch-hex">#0B0E14</span>
+            <span class="swatch-role" data-i18n="r60">الخلفيات</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#161B26"></span><span class="swatch-pct">30%</span></div>
+            <span class="swatch-hex">#161B26</span>
+            <span class="swatch-role" data-i18n="r30">البطاقات</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#D4FF00"></span><span class="swatch-pct">10%</span></div>
+            <span class="swatch-hex">#D4FF00</span>
+            <span class="swatch-role" data-i18n="r10">اللون اللافت</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-shell">
+        <div class="mini-nav">
+          <span class="brand-lockup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L20 5.5V12.5C20 17.5 16.5 20.8 12 22C7.5 20.8 4 17.5 4 12.5V5.5L12 2Z" stroke="#D4FF00" stroke-width="2.2"/><path d="M8.5 12L11 14.5L16 9.5" stroke="#F4F6FA" stroke-width="2.2" stroke-linecap="round"/></svg>
+            CAMPO LIGA
+          </span>
+          <span class="nav-pills"><span class="track-pill">LLK-4821</span></span>
+        </div>
+        <div class="mini-product">
+          <div class="jersey-box">
+            <span class="ver-badge" data-i18n="player">لاعبين</span>
+            <svg width="46" height="46" viewBox="0 0 64 64" fill="none"><path d="M22 10L10 18L15 30L21 26V54H43V26L49 30L54 18L42 10C39 14 25 14 22 10Z" fill="#1E3A8A" stroke="#F4F6FA" stroke-width="2.2"/><path d="M27 14V53M37 14V53" stroke="#B91C1C" stroke-width="5"/></svg>
+          </div>
+          <div class="prod-meta">
+            <span class="prod-club" data-i18n="cat2">برشلونة • نسائي</span>
+            <span class="prod-name" data-i18n="p1">الطقم الأساسي 25/26 — نسخة اللاعبين</span>
+            <div class="prod-row">
+              <span class="price">1,250 ₺</span>
+              <button class="cta-btn" data-i18n="cta">أضف للسلة</button>
+            </div>
+          </div>
+        </div>
+        <div class="ship-bar-wrap">
+          <div class="ship-top">
+            <span data-i18n="free_ship">✓ مؤهل للشحن المجاني (+1,000 ₺)</span>
+            <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;color:#D4FF00;">0 ₺</span>
+          </div>
+          <div class="ship-track"><div class="ship-fill"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRECTION 3 -->
+    <section class="dir-card d3">
+      <div class="info-col">
+        <div>
+          <div class="dir-head">
+            <div>
+              <div class="dir-title" data-i18n="d3_title">3. الكاتدرائية الملكية — Catedral Real</div>
+              <div class="dir-sub" data-i18n="d3_sub">فخامة كلاسيكية: عاجي دافئ + كحلي ملكي عميق + ذهبي بطولات راقٍ</div>
+            </div>
+            <span class="dir-num">#03</span>
+          </div>
+        </div>
+        <div class="ratio-bar">
+          <div class="seg-60" style="background:#FAF8F4;color:#0D1B2A;">60%</div>
+          <div class="seg-30" style="background:#0D1B2A;color:#FAF8F4;">30%</div>
+          <div class="seg-10" style="background:#D4941E;color:#0D1B2A;">10%</div>
+        </div>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#FAF8F4"></span><span class="swatch-pct">60%</span></div>
+            <span class="swatch-hex">#FAF8F4</span>
+            <span class="swatch-role" data-i18n="r60">الخلفيات</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#0D1B2A"></span><span class="swatch-pct">30%</span></div>
+            <span class="swatch-hex">#0D1B2A</span>
+            <span class="swatch-role" data-i18n="r30">الهيكل والنص</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#D4941E"></span><span class="swatch-pct">10%</span></div>
+            <span class="swatch-hex">#D4941E</span>
+            <span class="swatch-role" data-i18n="r10">اللون اللافت</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-shell">
+        <div class="mini-nav">
+          <span class="brand-lockup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L20 5.5V12.5C20 17.5 16.5 20.8 12 22C7.5 20.8 4 17.5 4 12.5V5.5L12 2Z" stroke="#D4941E" stroke-width="2.2"/><path d="M8.5 12L11 14.5L16 9.5" stroke="#FAF8F4" stroke-width="2.2" stroke-linecap="round"/></svg>
+            CAMPO LIGA
+          </span>
+          <span class="nav-pills"><span class="track-pill">LLK-4821</span></span>
+        </div>
+        <div class="mini-product">
+          <div class="jersey-box">
+            <span class="ver-badge" data-i18n="fan">مشجعين</span>
+            <svg width="46" height="46" viewBox="0 0 64 64" fill="none"><path d="M22 10L10 18L15 30L21 26V54H43V26L49 30L54 18L42 10C39 14 25 14 22 10Z" fill="#FFFFFF" stroke="#0D1B2A" stroke-width="2.4"/><path d="M26 20H38" stroke="#D4941E" stroke-width="3" stroke-linecap="round"/></svg>
+          </div>
+          <div class="prod-meta">
+            <span class="prod-club" data-i18n="cat3">أتلتيكو مدريد • أطفال</span>
+            <span class="prod-name" data-i18n="p2">الطقم الأساسي 25/26 — نسخة المشجعين</span>
+            <div class="prod-row">
+              <span class="price">790 ₺</span>
+              <button class="cta-btn" data-i18n="cta">أضف للسلة</button>
+            </div>
+          </div>
+        </div>
+        <div class="ship-bar-wrap">
+          <div class="ship-top">
+            <span data-i18n="need_ship">أضف 210 ₺ للشحن المجاني (الشحن الحالي: 60 ₺)</span>
+            <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;">79%</span>
+          </div>
+          <div class="ship-track"><div class="ship-fill" style="width:79%;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRECTION 4 -->
+    <section class="dir-card d4">
+      <div class="info-col">
+        <div>
+          <div class="dir-head">
+            <div>
+              <div class="dir-title" data-i18n="d4_title">4. التكتيك العصري — Táctica Moderna</div>
+              <div class="dir-sub" data-i18n="d4_sub">هندسي نقي وعالي الثقة: بورسلان بارد + جرافيت + أزرق كوبالت كهربائي</div>
+            </div>
+            <span class="dir-num">#04</span>
+          </div>
+        </div>
+        <div class="ratio-bar">
+          <div class="seg-60" style="background:#F4F6F9;color:#141923;">60%</div>
+          <div class="seg-30" style="background:#141923;color:#F4F6F9;">30%</div>
+          <div class="seg-10" style="background:#1E56F0;color:#FFFFFF;">10%</div>
+        </div>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#F4F6F9"></span><span class="swatch-pct">60%</span></div>
+            <span class="swatch-hex">#F4F6F9</span>
+            <span class="swatch-role" data-i18n="r60">الخلفيات</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#141923"></span><span class="swatch-pct">30%</span></div>
+            <span class="swatch-hex">#141923</span>
+            <span class="swatch-role" data-i18n="r30">الهيكل والنص</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#1E56F0"></span><span class="swatch-pct">10%</span></div>
+            <span class="swatch-hex">#1E56F0</span>
+            <span class="swatch-role" data-i18n="r10">اللون اللافت</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-shell">
+        <div class="mini-nav">
+          <span class="brand-lockup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L20 5.5V12.5C20 17.5 16.5 20.8 12 22C7.5 20.8 4 17.5 4 12.5V5.5L12 2Z" stroke="#1E56F0" stroke-width="2.2"/><path d="M8.5 12L11 14.5L16 9.5" stroke="#F4F6F9" stroke-width="2.2" stroke-linecap="round"/></svg>
+            CAMPO LIGA
+          </span>
+          <span class="nav-pills"><span class="track-pill">LLK-4821</span></span>
+        </div>
+        <div class="mini-product">
+          <div class="jersey-box">
+            <span class="ver-badge" data-i18n="player">لاعبين</span>
+            <svg width="46" height="46" viewBox="0 0 64 64" fill="none"><path d="M22 10L10 18L15 30L21 26V54H43V26L49 30L54 18L42 10C39 14 25 14 22 10Z" fill="#FFFFFF" stroke="#141923" stroke-width="2.4"/><path d="M27 14V53M37 14V53" stroke="#1E56F0" stroke-width="4"/></svg>
+          </div>
+          <div class="prod-meta">
+            <span class="prod-club" data-i18n="cat4">ريال سوسيداد • رجالي</span>
+            <span class="prod-name" data-i18n="p1">الطقم الأساسي 25/26 — نسخة اللاعبين</span>
+            <div class="prod-row">
+              <span class="price">1,190 ₺</span>
+              <button class="cta-btn" data-i18n="cta">أضف للسلة</button>
+            </div>
+          </div>
+        </div>
+        <div class="ship-bar-wrap">
+          <div class="ship-top">
+            <span data-i18n="free_ship">✓ مؤهل للشحن المجاني (+1,000 ₺)</span>
+            <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;">0 ₺</span>
+          </div>
+          <div class="ship-track"><div class="ship-fill"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRECTION 5 -->
+    <section class="dir-card d5">
+      <div class="info-col">
+        <div>
+          <div class="dir-head">
+            <div>
+              <div class="dir-title" data-i18n="d5_title">5. الشغف الإيبيري — Furia Ibérica</div>
+              <div class="dir-sub" data-i18n="d5_sub">داكن جريء بأسلوب الشارع الرياضي: أسود دافئ مطفي + بازلت + برتقالي بركاني</div>
+            </div>
+            <span class="dir-num">#05</span>
+          </div>
+        </div>
+        <div class="ratio-bar">
+          <div class="seg-60" style="background:#121110;color:#F3EFEA;">60%</div>
+          <div class="seg-30" style="background:#1F1D1B;color:#F3EFEA;">30%</div>
+          <div class="seg-10" style="background:#FF5500;color:#121110;">10%</div>
+        </div>
+        <div class="swatches">
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#121110"></span><span class="swatch-pct">60%</span></div>
+            <span class="swatch-hex">#121110</span>
+            <span class="swatch-role" data-i18n="r60">الخلفيات</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#1F1D1B"></span><span class="swatch-pct">30%</span></div>
+            <span class="swatch-hex">#1F1D1B</span>
+            <span class="swatch-role" data-i18n="r30">البطاقات</span>
+          </div>
+          <div class="swatch">
+            <div class="swatch-top"><span class="dot" style="background:#FF5500"></span><span class="swatch-pct">10%</span></div>
+            <span class="swatch-hex">#FF5500</span>
+            <span class="swatch-role" data-i18n="r10">اللون اللافت</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-shell">
+        <div class="mini-nav">
+          <span class="brand-lockup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L20 5.5V12.5C20 17.5 16.5 20.8 12 22C7.5 20.8 4 17.5 4 12.5V5.5L12 2Z" stroke="#FF5500" stroke-width="2.2"/><path d="M8.5 12L11 14.5L16 9.5" stroke="#F3EFEA" stroke-width="2.2" stroke-linecap="round"/></svg>
+            CAMPO LIGA
+          </span>
+          <span class="nav-pills"><span class="track-pill">LLK-4821</span></span>
+        </div>
+        <div class="mini-product">
+          <div class="jersey-box">
+            <span class="ver-badge" data-i18n="player">لاعبين</span>
+            <svg width="46" height="46" viewBox="0 0 64 64" fill="none"><path d="M22 10L10 18L15 30L21 26V54H43V26L49 30L54 18L42 10C39 14 25 14 22 10Z" fill="#2A2623" stroke="#F3EFEA" stroke-width="2.2"/><path d="M26 23H38" stroke="#FF5500" stroke-width="3" stroke-linecap="round"/></svg>
+          </div>
+          <div class="prod-meta">
+            <span class="prod-club" data-i18n="cat5">فالنسيا • رجالي</span>
+            <span class="prod-name" data-i18n="p1">الطقم الأساسي 25/26 — نسخة اللاعبين</span>
+            <div class="prod-row">
+              <span class="price">1,250 ₺</span>
+              <button class="cta-btn" data-i18n="cta">أضف للسلة</button>
+            </div>
+          </div>
+        </div>
+        <div class="ship-bar-wrap">
+          <div class="ship-top">
+            <span data-i18n="free_ship">✓ مؤهل للشحن المجاني (+1,000 ₺)</span>
+            <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;color:#FF884D;">0 ₺</span>
+          </div>
+          <div class="ship-track"><div class="ship-fill"></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const dict = {
+      ar: {
+        header: 'مقارنة 5 اتجاهات لونية بنظام 60 / 30 / 10 — متباينة وموزونة لتيشرتات الدوري الإسباني',
+        rec: 'موصى به ★',
+        d1_title: '1. برنابيو التحريري — Bernabéu Editorial',
+        d1_sub: 'فاتح رياضي فاخر: طباشيري دافئ يبرز كل ألوان الأندية + مرجاني لا ليغا حاد',
+        d2_title: '2. ليل الملاعب — Noche de Estadio',
+        d2_sub: 'داكن درامي بأجواء مباريات الليل + أخضر فوسفوري كهربائي خاطف للأنظار',
+        d3_title: '3. الكاتدرائية الملكية — Catedral Real',
+        d3_sub: 'فخامة كلاسيكية: عاجي دافئ + كحلي ملكي عميق + ذهبي بطولات راقٍ',
+        d4_title: '4. التكتيك العصري — Táctica Moderna',
+        d4_sub: 'هندسي نقي وعالي الثقة: بورسلان بارد + جرافيت + أزرق كوبالت كهربائي',
+        d5_title: '5. الشغف الإيبيري — Furia Ibérica',
+        d5_sub: 'داكن جريء بأسلوب الشارع الرياضي: أسود دافئ مطفي + بازلت + برتقالي بركاني',
+        r60: 'الخلفيات', r30: 'الهيكل والنص', r10: 'اللون اللافت',
+        player: 'لاعبين', fan: 'مشجعين',
+        cat1: 'ريال مدريد • رجالي', cat2: 'برشلونة • نسائي', cat3: 'أتلتيكو مدريد • أطفال', cat4: 'ريال سوسيداد • رجالي', cat5: 'فالنسيا • رجالي',
+        p1: 'الطقم الأساسي 25/26 — نسخة اللاعبين',
+        p2: 'الطقم الأساسي 25/26 — نسخة المشجعين',
+        cta: 'أضف للسلة',
+        free_ship: '✓ مؤهل للشحن المجاني (+1,000 ₺)',
+        need_ship: 'أضف 210 ₺ للشحن المجاني (الشحن: 60 ₺)'
+      },
+      tr: {
+        header: 'La Liga Forma Mağazası için 5 Renk Yönü (60 / 30 / 10 Sistemi)',
+        rec: 'Önerilen ★',
+        d1_title: '1. Bernabéu Editorial — Açık Editoryal',
+        d1_sub: 'Sıcak kırık beyaz zemin tüm kulüp renklerini öne çıkarır + keskin La Liga mercanı',
+        d2_title: '2. Noche de Estadio — Gece Stadyumu',
+        d2_sub: 'Dramatik koyu maç gecesi atmosferi + elektrikli fosfor yeşili vurgu',
+        d3_title: '3. Catedral Real — Kraliyet Klasiği',
+        d3_sub: 'Fildişi lüks zemin + derin lacivert yapı + şampiyonluk altını vurgu',
+        d4_title: '4. Táctica Moderna — Modern Teknik',
+        d4_sub: 'Yüksek güven veren serin porselen + grafit + elektrikli kobalt mavi',
+        d5_title: '5. Furia Ibérica — Cesur Sokak Stili',
+        d5_sub: 'Sıcak mat siyah + bazalt kartlar + ateşli İspanyol turuncusu',
+        r60: 'Zemin', r30: 'Yapı & Metin', r10: 'Vurgu Rengi',
+        player: 'Oyuncu', fan: 'Taraftar',
+        cat1: 'Real Madrid • Erkek', cat2: 'Barcelona • Kadın', cat3: 'Atlético Madrid • Çocuk', cat4: 'Real Sociedad • Erkek', cat5: 'Valencia • Erkek',
+        p1: '25/26 İç Saha Forması — Oyuncu Sürümü',
+        p2: '25/26 İç Saha Forması — Taraftar Sürümü',
+        cta: 'Sepete Ekle',
+        free_ship: '✓ Ücretsiz Kargo Kazandınız (+1.000 ₺)',
+        need_ship: 'Ücretsiz kargo için 210 ₺ daha ekleyin (Kargo: 60 ₺)'
+      }
+    };
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('btn-ar').classList.toggle('active', lang === 'ar');
+      document.getElementById('btn-tr').classList.toggle('active', lang === 'tr');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[lang][key]) el.textContent = dict[lang][key];
+      });
+    }
+  </script>
+</body>
+</html>

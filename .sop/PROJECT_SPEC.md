@@ -1,0 +1,114 @@
+# PROJECT SPECIFICATION (`.sop/PROJECT_SPEC.md`)
+
+> **Initialized At:** 2026-12-10T00:00:00.000Z
+> **SOP Version:** 1.0.0
+> **Project:** CAMPO LIGA — LaLiga Jersey E-commerce Showcase
+> **Rules:** All 8 Phase 00 Discovery fields are explicitly populated. No unresolved markers remain.
+
+---
+
+## Phase 00 — Mandatory Discovery Answers
+
+### 1. Project Mode
+- **Mode:** `showcase` *(Allowed: `showcase` | `production` | `upgrade-to-production`)*
+- **Mode Rationale:** Flagship portfolio build. The storefront, demo authentication, inventory reservations, checkout simulation, tracking, and admin dashboard run fully out-of-the-box through a decoupled `src/services/` adapter layer. Supabase SQL migrations and a Stripe Test Mode adapter ship alongside and remain drop-in ready for a later `upgrade-to-production` run without rebuilding any UI screen.
+
+### 2. Project Type & Conversion Goal
+- **Type:** `e-commerce`
+- **Primary Conversion Goal:** A visitor browses LaLiga football jerseys (men / women / kids; fan version and player version), picks a variant and size, and completes checkout through the payment flow, producing a confirmed order with a unique `CL-YYYY-XXXX` tracking code. The demo-visible conversion path is Stripe Checkout Test Mode with an automatic MockPaymentProvider fallback when Stripe keys are absent.
+
+### 3. Target Audience & Languages
+- **Target Audience:** B2C football supporters in Turkey (Istanbul, Ankara, Izmir and all provinces) plus Arabic-speaking residents and visitors. Demographics: men, women, and children buying replica jerseys of LaLiga clubs. Prices are stored in kuruş and displayed in TRY, tax-inclusive (KDV).
+- **Required Languages:** `ar`, `tr`
+- **Default Language:** `ar`
+- **RTL Enabled:** `yes` (Arabic is the default RTL experience; Turkish renders LTR; layout uses logical CSS properties throughout; instant language switch preserves the current route)
+
+### 4. Art Direction & Color Architecture
+- **Art Direction:** `editorial-corporate` (sports editorial: high-contrast, clean surfaces, strong typographic hierarchy, jersey photography presented on a calm stage)
+- **Color System:** `60-30-10` (Bernabéu Editorial direction #1, approved in `docs/color-directions.html`)
+- **Palette Tokens (Hex/OKLCH):** 60% canvas `#F7F6F2`, surface `#FFFFFF`, stage `#EFEDE6`, border-subtle `#E4E1D8`; 30% ink-primary `#111318`, dark-surface `#1E222B`, ink-muted `#5B616E`; 10% accent-primary `#E62E25`, accent-hover `#C9231B`, accent-soft `#FFF0EF`; status success `#15803D`, warning `#B45309`, error `#B91C1C`, info `#1D4ED8`
+- **WCAG AA Compliance Commitment:** Confirmed (body text >= 4.5:1, large text and UI >= 3:1; accent `#E62E25` on white verified at 4.6:1; muted ink `#5B616E` on canvas verified >= 5.8:1)
+- **Whitelisted Gradients (Optional):** none
+
+### 5. Conversion Endpoint
+- **Primary Endpoint:** `payment-gateway`
+- **Details:** Stripe Checkout in Test Mode with a signature-verified webhook that confirms the order, deducts stock atomically, and issues the `CL-YYYY-XXXX` tracking code. When Stripe keys are not configured, `MockPaymentProvider` runs the same order-confirmation pipeline locally. Orders, reservations, and tracking events are persisted through the `src/services/` adapter layer (Showcase Local Engine by default; Supabase PostgreSQL adapters drop-in ready).
+
+### 6. Repository & Deployment Target
+- **GitHub Repository Name:** `campo-liga`
+- **Target Vercel Preview URL:** `https://campo-liga.vercel.app` (assigned at Phase 08 release)
+- **Target Production Domain:** `none (showcase build; Vercel preview domain is the public demo target)`
+
+### 7. Admin / CMS Requirements
+- **Admin / CMS Scope:** `custom-admin-dashboard`
+- **Details:** Protected `/[locale]/admin` dashboard with role-based access (customer / admin). KPI grid (revenue, orders, low stock), inventory management per SKU (category x version x size) with concurrency-safe edits, product management with `JerseyImage` fallback, order management, and shipment stage + current geographic location editor that updates the public tracking timeline instantly. Demo Quick Login provides one-click customer/admin sessions in showcase mode, gated by `NEXT_PUBLIC_DEMO_MODE`.
+
+### 8. Logo Status
+- **Logo Readiness:** `needs-rebuilding` (CAMPO LIGA is a new brand identity: geometric SVG crest + Arabic/Latin wordmark, light/dark/mono lockups, favicon, and OG image will be designed from scratch in Phase 03)
+- **Logo Assets Note:** Deliverables land in `public/brand/`: `crest.svg`, `lockup-light.svg`, `lockup-dark.svg`, `lockup-mono.svg`, `favicon.svg`, `og-image.png`. No legacy logo files exist in the repository.
+
+---
+
+### Product & Domain Decisions (Approved via grill-me Session)
+
+- **Brand:** CAMPO LIGA (Arabic: كامبو ليغا).
+- **Catalog:** 8-10 LaLiga clubs, home/away/third kits, categories men/women/kids, two versions (fan replica / player version). No name or number printing.
+- **Sizes:** Men and women `S, M, L, XL, XXL`; kids `6-7Y, 8-9Y, 10-11Y, 12-13Y`.
+- **Pricing (TRY, tax-inclusive, stored in kuruş):** Fan version 750-890; player version 1,150-1,350.
+- **Shipping:** Free for orders `>= 1,000 TRY`; flat `60 TRY` below the threshold. Cart drawer shows a live progress bar toward free shipping.
+- **Fan vs Player merchandising:** Product cards show "starts from" pricing plus both-version availability; the player version carries a "free shipping included" badge to encourage upgrade above 1,000 TRY.
+- **Stock safety:** Live `get_available_stock` view/function subtracting active reservations; 30-minute reservation matching Stripe `expires_at`; ordered `FOR UPDATE` locking to prevent deadlocks; second buyer on the last item receives `409 Conflict` before payment; `Idempotency-Key` on order creation and checkout session; auto-release on cancellation/expiry; `needs_refund` guard with auto-refund path for late payments; `CHECK (stock_qty >= 0)`.
+- **Tracking:** Unified `CL-YYYY-XXXX` codes; public `/[locale]/track` page with 5 stages and current shipment location + timestamp + bilingual note; admin updates propagate instantly.
+- **Self-service cancellation:** Customer can cancel an order before it reaches `packed`; stock is restored atomically and the event is audited.
+- **Guest cart:** Zustand + `localStorage`; automatically merged into the customer account on login without losing selected items.
+- **Images:** Consistent studio jersey images in `public/jerseys/`; `JerseyImage` component with a clean club-colored SVG fallback (club `primary_hex` + `short_code`) so no broken image ever renders.
+- **Legal pages:** `/[locale]/policies/shipping` and `/[locale]/policies/terms` linked from the footer.
+- **Out of scope (v1):** name/number printing, ratings and reviews, discount coupons, real SMTP email delivery.
+- **Package manager:** `pnpm` only.
+- **Final deploy target:** Vercel + (optional) Supabase Free Tier + Stripe Test Mode.
+
+---
+
+## Phase 01 — Tech Stack & i18n Architecture
+- **Frontend Framework:** `TBD in Phase 01`
+- **Styling & UI System:** `TBD in Phase 01`
+- **Database / Storage:** `TBD in Phase 01`
+- **Auth / Payments / Email / Cache:** `TBD in Phase 01`
+- **Analytics & Monitoring:** `TBD in Phase 01`
+- **i18n Strategy & Rationale:** `TBD in Phase 01`
+- **Anti-Over-Engineering Justification:** `TBD in Phase 01`
+
+---
+
+## Phase 02 — Reference Websites & Skill Routing
+
+### Reference 1
+- **URL:** `TBD in Phase 02`
+- **Extracted Color System:** `TBD in Phase 02`
+- **Adopt:** `TBD in Phase 02`
+- **Discard:** `TBD in Phase 02`
+
+### Reference 2
+- **URL:** `TBD in Phase 02`
+- **Extracted Color System:** `TBD in Phase 02`
+- **Adopt:** `TBD in Phase 02`
+- **Discard:** `TBD in Phase 02`
+
+### Reference 3
+- **URL:** `TBD in Phase 02`
+- **Extracted Color System:** `TBD in Phase 02`
+- **Adopt:** `TBD in Phase 02`
+- **Discard:** `TBD in Phase 02`
+
+### Specialized Skill Routing Log
+- **Archive / Marketplace Skills Used:** `none`
+- **Official Docs Fallback Decisions:** `none`
+
+---
+
+## Phase 03 — Assets, Data Layer & Compliance Checklist
+- **Data Layer Pattern (`data/` or service adapter):** `TBD in Phase 03`
+- **Media Optimization (`WebP` + ratio match):** `TBD in Phase 03`
+- **Brand Meta Assets (`Favicon`, `Apple Touch Icon`, `OG 1200x630`):** `TBD in Phase 03`
+- **Legal Pages & Jurisdiction (`KVKK` / `Mesafeli Satis` / `GDPR` / `N/A for showcase`):** `TBD in Phase 03`
+- **Env & RLS Readiness:** `TBD in Phase 03`

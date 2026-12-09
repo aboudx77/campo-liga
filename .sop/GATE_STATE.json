@@ -1,0 +1,105 @@
+{
+  "sop_version": "1.0.0",
+  "project_mode": "showcase",
+  "initialized_at": "2026-12-09T23:16:01.291Z",
+  "current_phase": "01",
+  "phase_order": [
+    "00",
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08"
+  ],
+  "phases": {
+    "00": {
+      "slug": "discovery",
+      "status": "approved",
+      "script_result": {
+        "passed": true,
+        "script": "check-gate-0.mjs",
+        "summary": "All 8 discovery fields verified",
+        "timestamp": "2026-12-09T23:16:53.586Z"
+      },
+      "approved_by_user": true,
+      "approved_at": "2026-12-09T23:18:59.706Z",
+      "git_commit": "gate(00): discovery verified & approved",
+      "override_reason": null
+    },
+    "01": {
+      "slug": "tech-stack",
+      "status": "in_progress",
+      "script_result": null,
+      "approved_by_user": false,
+      "approved_at": null,
+      "git_commit": null,
+      "override_reason": null
+    },
+    "02": {
+      "slug": "reference-skills",
+      "status": "locked",
+      "script_result": null,
+      "approved_by_user": false,
+      "approved_at": null,
+      "git_commit": null,
+      "override_reason": null
+    },
+    "03": {
+      "slug": "assets-compliance",
+      "status": "locked",
+      "script_result": null,
+      "approved_by_user": false,
+      "approved_at": null,
+      "git_commit": null,
+      "override_reason": null
+    },
+    "04": {
+      "slug": "foundation-tokens",
+      "status": "locked",
+      "script_result": null,
+      "approved_by_user": false,
+      "approved_at": null,
+      "git_commit": null,
+      "override_reason": null
+    },
+    "05": {
+      "slug": "ui-construction",
+      "status": "locked",
+      "script_result": null,
+      "approved_by_user": false,
+      "approved_at": null,
+      "git_commit": null,
+      "override_reason": null
+    },
+    "06": {
+      "slug": "visual-audit",
+      "status": "locked",
+      "script_result": null,
+      "approved_by_user": false,
+      "approved_at": null,
+      "git_commit": null,
+      "override_reason": null
+    },
+    "07": {
+      "slug": "qa-perf-security",
+      "status": "locked",
+      "script_result": null,
+      "approved_by_user": false,
+      "approved_at": null,
+      "git_commit": null,
+      "override_reason": null
+    },
+    "08": {
+      "slug": "release",
+      "status": "locked",
+      "script_result": null,
+      "approved_by_user": false,
+      "approved_at": null,
+      "git_commit": null,
+      "override_reason": null
+    }
+  }
+}
