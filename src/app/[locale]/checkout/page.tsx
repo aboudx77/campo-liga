@@ -45,15 +45,19 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
         });
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
-      <h1 className="text-h1 font-bold text-ink">{dictionary.checkout.title}</h1>
-      <p className="mt-3 max-w-xl text-sm leading-7 text-muted">{dictionary.checkout.subtitle}</p>
-      <div className="mt-10">
-        <CheckoutView
-          locale={locale}
-          user={{ id: user.id, email: user.email, fullName: user.fullName }}
-          initialCustomer={initialCustomer}
-        />
+    <div className="bg-canvas">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10 lg:py-14">
+        <div className="border-b border-hairline-soft pb-6">
+          <h1 className="text-h1 font-semibold text-ink">{dictionary.checkout.title}</h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-muted">{dictionary.checkout.subtitle}</p>
+        </div>
+        <div className="mt-8">
+          <CheckoutView
+            locale={locale}
+            user={{ id: user.id, email: user.email, fullName: user.fullName }}
+            initialCustomer={initialCustomer}
+          />
+        </div>
       </div>
     </div>
   );

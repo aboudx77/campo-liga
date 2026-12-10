@@ -33,15 +33,16 @@ export default async function RegisterPage({ params, searchParams }: RegisterPag
   }
 
   return (
-    <Suspense
-      fallback={
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-2">
-          <Skeleton className="h-96 rounded-2xl" />
-          <Skeleton className="h-96 rounded-2xl" />
-        </div>
-      }
-    >
-      <AuthForm locale={locale} mode="register" demoMode={isDemoModeEnabled()} />
-    </Suspense>
+    <div className="bg-canvas">
+      <Suspense
+        fallback={
+          <div className="mx-auto w-full max-w-md px-4 py-12 sm:px-6 lg:py-16">
+            <Skeleton className="h-96 rounded-none" />
+          </div>
+        }
+      >
+        <AuthForm locale={locale} mode="register" demoMode={isDemoModeEnabled()} />
+      </Suspense>
+    </div>
   );
 }

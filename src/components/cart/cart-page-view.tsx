@@ -33,13 +33,13 @@ export function CartPageView({ locale }: { locale: Locale }) {
 
   if (!hydrated) {
     return (
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} className="h-32 w-full rounded-2xl" />
+            <Skeleton key={index} className="h-32 w-full rounded-none" />
           ))}
         </div>
-        <Skeleton className="h-72 w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full rounded-none" />
       </div>
     );
   }
@@ -60,19 +60,18 @@ export function CartPageView({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
-      <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
+      <ul className="divide-y divide-hairline-soft rounded-none border-t border-b border-line bg-canvas">
         {items.map((item) => {
           const name = locale === "ar" ? item.nameAr : item.nameTr;
           return (
-            <li key={item.sku} className="flex gap-4 p-4 sm:p-5">
+            <li key={item.sku} className="flex gap-4 py-5 sm:gap-5 sm:py-6">
               <Link href={`/${locale}/product/${item.productSlug}`} className="w-24 shrink-0 sm:w-28">
                 <JerseyImage
                   src={item.image}
                   alt={name}
                   clubSlug={item.clubSlug}
                   sizes="112px"
-                  className="rounded-xl"
                 />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
@@ -80,27 +79,27 @@ export function CartPageView({ locale }: { locale: Locale }) {
                   <div className="min-w-0">
                     <Link
                       href={`/${locale}/product/${item.productSlug}`}
-                      className="line-clamp-2 text-sm font-semibold leading-6 text-ink transition-colors hover:text-accent sm:text-[15px]"
+                      className="line-clamp-2 text-base font-medium leading-6 text-ink transition-colors duration-150 hover:text-charcoal"
                     >
                       {name}
                     </Link>
-                    <p className="mt-1 text-[11px] text-muted">
+                    <p className="mt-1 text-xs text-muted">
                       {dictionary.common.categories[item.category]} ·{" "}
                       {dictionary.common.versions[item.version]} · {dictionary.shop.size} {item.size}
                     </p>
-                    <p className="mt-0.5 tracking-code text-[10px] uppercase text-muted/80">{item.sku}</p>
+                    <p className="mt-1 tracking-code text-[11px] uppercase text-muted">{item.sku}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => removeItem(item.sku)}
                     aria-label={`${dictionary.cart.remove}: ${name}`}
-                    className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-stage hover:text-error"
+                    className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-stage hover:text-sale"
                   >
                     <Trash2 aria-hidden="true" className="size-4" />
                   </button>
                 </div>
 
-                <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
+                <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
                   <QuantityStepper
                     value={item.quantity}
                     max={Math.max(1, item.maxStock)}
@@ -109,10 +108,10 @@ export function CartPageView({ locale }: { locale: Locale }) {
                     increaseLabel={locale === "ar" ? "زيادة الكمية" : "Adedi artır"}
                   />
                   <div className="text-end">
-                    <p className="text-sm font-bold tabular text-ink">
+                    <p className="text-base font-semibold tabular-nums text-ink">
                       {formatKurus(locale, item.priceKurus * item.quantity)}
                     </p>
-                    <p className="text-[11px] tabular text-muted">
+                    <p className="text-xs tabular-nums text-muted">
                       {formatKurus(locale, item.priceKurus)} {dictionary.common.perItem}
                     </p>
                   </div>
@@ -123,11 +122,11 @@ export function CartPageView({ locale }: { locale: Locale }) {
         })}
       </ul>
 
-      <aside className="lg:sticky lg:top-32 lg:self-start">
-        <div className="rounded-2xl border border-line bg-surface p-5">
-          <h2 className="text-base font-semibold text-ink">{dictionary.checkout.summaryTitle}</h2>
+      <aside className="lg:sticky lg:top-28 lg:self-start">
+        <div className="rounded-none bg-stage p-6">
+          <h2 className="text-lg font-medium text-ink">{dictionary.checkout.summaryTitle}</h2>
 
-          <div className="mt-4 rounded-xl bg-stage p-3">
+          <div className="mt-4 rounded-none border border-hairline-soft bg-canvas p-4">
             <Progress
               value={progress}
               label={dictionary.cart.freeShippingProgress.replace("{amount}", "")}
@@ -139,34 +138,34 @@ export function CartPageView({ locale }: { locale: Locale }) {
             />
           </div>
 
-          <dl className="mt-5 space-y-2.5 text-sm">
+          <dl className="mt-5 space-y-3 text-sm">
             <div className="flex items-center justify-between">
               <dt className="text-muted">{dictionary.cart.subtotal}</dt>
-              <dd className="font-medium tabular text-ink">{formatKurus(locale, totals.subtotalKurus)}</dd>
+              <dd className="font-medium tabular-nums text-ink">{formatKurus(locale, totals.subtotalKurus)}</dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-muted">{dictionary.cart.shipping}</dt>
-              <dd className={`font-medium tabular ${totals.freeShipping ? "text-success" : "text-ink"}`}>
+              <dd className={`font-medium tabular-nums ${totals.freeShipping ? "text-success" : "text-ink"}`}>
                 {totals.freeShipping ? dictionary.cart.free : formatKurus(locale, totals.shippingKurus)}
               </dd>
             </div>
             <div className="flex items-center justify-between border-t border-line pt-3 text-base">
-              <dt className="font-semibold text-ink">{dictionary.cart.total}</dt>
-              <dd className="font-bold tabular text-ink">{formatKurus(locale, totals.totalKurus)}</dd>
+              <dt className="font-medium text-ink">{dictionary.cart.total}</dt>
+              <dd className="font-semibold tabular-nums text-ink">{formatKurus(locale, totals.totalKurus)}</dd>
             </div>
           </dl>
 
-          <Link href={`/${locale}/checkout`} className={buttonStyles({ size: "lg", className: "mt-5 w-full" })}>
+          <Link href={`/${locale}/checkout`} className={buttonStyles({ variant: "primary", size: "lg", className: "mt-6 w-full" })}>
             {dictionary.cart.checkout}
           </Link>
           <Link
             href={`/${locale}/shop`}
-            className={buttonStyles({ variant: "ghost", size: "sm", className: "mt-2 w-full" })}
+            className={buttonStyles({ variant: "outline", size: "md", className: "mt-3 w-full" })}
           >
             {dictionary.cart.continueShopping}
           </Link>
 
-          <p className="mt-4 border-t border-line pt-3 text-[11px] leading-5 text-muted">
+          <p className="mt-5 border-t border-line pt-4 text-xs leading-5 text-muted">
             {dictionary.checkout.taxNote} · {dictionary.cart.demoNotice}
           </p>
         </div>

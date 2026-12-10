@@ -32,24 +32,28 @@ export default async function TrackPage({ params, searchParams }: TrackPageProps
   const initialTracking = isValidTrackingCode(normalized) ? getTrackedOrder(normalized) : null;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
-      <h1 className="text-h1 font-bold text-ink">{dictionary.track.title}</h1>
-      <p className="mt-3 max-w-xl text-sm leading-7 text-muted">{dictionary.track.subtitle}</p>
-      <div className="mt-10">
-        <Suspense
-          fallback={
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-              <Skeleton className="h-72 rounded-2xl" />
-              <Skeleton className="h-72 rounded-2xl" />
-            </div>
-          }
-        >
-          <TrackView
-            locale={locale}
-            initialCode={normalized}
-            initialTracking={initialTracking}
-          />
-        </Suspense>
+    <div className="bg-canvas">
+      <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 lg:px-10 lg:py-14">
+        <header className="mx-auto max-w-2xl text-center">
+          <h1 className="text-h1 font-semibold text-ink">{dictionary.track.title}</h1>
+          <p className="mt-2 text-sm leading-6 text-muted">{dictionary.track.subtitle}</p>
+        </header>
+        <div className="mt-8">
+          <Suspense
+            fallback={
+              <div className="space-y-6">
+                <Skeleton className="mx-auto h-36 max-w-2xl rounded-none" />
+                <Skeleton className="h-72 rounded-none" />
+              </div>
+            }
+          >
+            <TrackView
+              locale={locale}
+              initialCode={normalized}
+              initialTracking={initialTracking}
+            />
+          </Suspense>
+        </div>
       </div>
     </div>
   );

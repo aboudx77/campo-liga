@@ -8,6 +8,7 @@ import {
   Clock,
   MapPin,
   PackageSearch,
+  Search,
   Truck,
 } from "lucide-react";
 import { JerseyImage } from "@/components/jersey-image";
@@ -15,7 +16,6 @@ import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Input } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   DEMO_TRACKING_CODES,
@@ -89,119 +89,127 @@ export function TrackView({ locale, initialCode = "", initialTracking = null }: 
   const currentStageKey = currentStage === "in_transit" ? "inTransit" : currentStage;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-12">
-      <div>
-        <form onSubmit={submit} className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-          <label htmlFor="track-code" className="text-sm font-semibold text-ink">
-            {dictionary.track.codeLabel}
-          </label>
-          <p className="mt-1 text-[11px] leading-6 text-muted">{dictionary.track.subtitle}</p>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <Input
+    <div className="space-y-10">
+      <form
+        onSubmit={submit}
+        className="mx-auto max-w-2xl border-b border-hairline-soft pb-8"
+      >
+        <label htmlFor="track-code" className="block text-center text-sm font-medium text-ink">
+          {dictionary.track.codeLabel}
+        </label>
+        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute start-4 top-1/2 size-4 -translate-y-1/2 text-muted"
+            />
+            <input
               id="track-code"
               value={code}
               onChange={(event) => setCode(event.target.value)}
               placeholder={dictionary.track.codePlaceholder}
               autoComplete="off"
               spellCheck={false}
-              className="tracking-code uppercase"
+              className="tracking-code h-12 w-full rounded-[24px] border border-transparent bg-stage ps-11 pe-4 text-sm uppercase text-ink outline-none transition-colors placeholder:text-muted focus:border-ink focus:bg-canvas"
               dir="ltr"
             />
-            <Button type="submit" size="md" className="shrink-0" disabled={loading}>
-              <PackageSearch aria-hidden="true" className="size-4" />
-              {loading ? dictionary.common.loading : dictionary.track.button}
-            </Button>
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-muted">
-              {dictionary.track.demoCodes}
-            </span>
-            {DEMO_TRACKING_CODES.map((demo) => (
-              <button
-                key={demo}
-                type="button"
-                onClick={() => {
-                  setCode(demo);
-                  void lookup(demo);
-                }}
-                className="rounded-full border border-line bg-canvas px-3 py-1.5 font-mono text-xs tracking-[0.06em] text-ink transition-colors hover:border-ink"
-              >
-                {demo}
-              </button>
-            ))}
-          </div>
-        </form>
+          <Button type="submit" size="md" className="shrink-0" disabled={loading}>
+            <PackageSearch aria-hidden="true" className="size-4" />
+            {loading ? dictionary.common.loading : dictionary.track.button}
+          </Button>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <span className="text-xs font-medium text-muted">
+            {dictionary.track.demoCodes}
+          </span>
+          {DEMO_TRACKING_CODES.map((demo) => (
+            <button
+              key={demo}
+              type="button"
+              onClick={() => {
+                setCode(demo);
+                void lookup(demo);
+              }}
+              className="rounded-full border border-line bg-canvas px-4 py-1.5 font-mono text-xs tracking-[0.06em] text-ink transition-colors duration-150 hover:border-ink hover:bg-stage"
+            >
+              {demo}
+            </button>
+          ))}
+        </div>
+      </form>
 
-        {error ? (
-          <Alert variant={error === "server" ? "error" : "warning"} className="mt-5" title={dictionary.track.notFound}>
-            <p>
-              {error === "invalid"
-                ? dictionary.track.notFoundBody
-                : error === "server"
-                  ? dictionary.errors.serverErrorBody
-                  : dictionary.track.notFoundBody}
-            </p>
-            <Link href={`/${locale}/account`} className="mt-2 inline-block font-semibold underline">
-              {dictionary.nav.account}
-            </Link>
-          </Alert>
-        ) : null}
+      {error ? (
+        <Alert variant={error === "server" ? "error" : "warning"} title={dictionary.track.notFound}>
+          <p>
+            {error === "invalid"
+              ? dictionary.track.notFoundBody
+              : error === "server"
+                ? dictionary.errors.serverErrorBody
+                : dictionary.track.notFoundBody}
+          </p>
+          <Link href={`/${locale}/account`} className="mt-2 inline-block font-semibold underline">
+            {dictionary.nav.account}
+          </Link>
+        </Alert>
+      ) : null}
 
-        {loading ? (
-          <div className="mt-5 space-y-3">
-            <Skeleton className="h-44 rounded-2xl" />
-            <Skeleton className="h-60 rounded-2xl" />
-          </div>
-        ) : null}
+      {loading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-44 rounded-none" />
+          <Skeleton className="h-60 rounded-none" />
+        </div>
+      ) : null}
 
-        {tracked ? (
-          <div className="mt-5 space-y-5">
-            <div className="rounded-2xl border border-line bg-ink p-5 text-white sm:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <p className="text-xs font-medium text-white/60">
-                    {dictionary.track.orderNumber} #{tracked.orderNumber}
-                  </p>
-                  <p className="tracking-code mt-2 text-3xl font-semibold">{tracked.trackingCode}</p>
-                  <p className="mt-2 text-xs text-white/60">
-                    {dictionary.track.placedAt}: {formatDate(locale, tracked.placedAt)}
-                  </p>
-                </div>
-                <Badge variant="accent" className="px-3 py-1.5 text-xs">
-                  {currentStageKey
-                    ? dictionary.track.stages[currentStageKey as keyof typeof dictionary.track.stages]
-                    : dictionary.track.status}
-                </Badge>
+      {tracked ? (
+        <div className="space-y-6">
+          <div className="rounded-none bg-ink p-6 text-white">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-xs font-medium text-stone">
+                  {dictionary.track.orderNumber} #{tracked.orderNumber}
+                </p>
+                <p className="tracking-code mt-2 text-3xl font-semibold">{tracked.trackingCode}</p>
+                <p className="mt-2 text-xs text-stone">
+                  {dictionary.track.placedAt}: {formatDate(locale, tracked.placedAt)}
+                </p>
               </div>
-
-              <dl className="mt-6 grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-3">
-                <div>
-                  <dt className="flex items-center gap-1.5 text-xs font-medium text-white/55">
-                    <MapPin aria-hidden="true" className="size-3.5" />
-                    {dictionary.track.currentLocation}
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium">{tracked.currentLocation ?? tracked.destinationCity}</dd>
-                </div>
-                <div>
-                  <dt className="flex items-center gap-1.5 text-xs font-medium text-white/55">
-                    <Clock aria-hidden="true" className="size-3.5" />
-                    {dictionary.track.lastUpdate}
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium">{formatDateTime(locale, tracked.lastUpdate)}</dd>
-                </div>
-                <div>
-                  <dt className="flex items-center gap-1.5 text-xs font-medium text-white/55">
-                    <Truck aria-hidden="true" className="size-3.5" />
-                    {dictionary.track.estimatedDelivery}
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium">{formatDate(locale, tracked.estimatedDelivery)}</dd>
-                </div>
-              </dl>
+              <Badge variant="onImage" className="px-3.5 py-1.5 text-xs">
+                {currentStageKey
+                  ? dictionary.track.stages[currentStageKey as keyof typeof dictionary.track.stages]
+                  : dictionary.track.status}
+              </Badge>
             </div>
 
-            <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-              <h2 className="text-base font-semibold text-ink">{dictionary.track.timelineTitle}</h2>
-              <ol className="mt-5">
+            <dl className="mt-6 grid gap-4 border-t border-white/15 pt-4 sm:grid-cols-3">
+              <div>
+                <dt className="flex items-center gap-1.5 text-xs font-medium text-stone">
+                  <MapPin aria-hidden="true" className="size-3.5" />
+                  {dictionary.track.currentLocation}
+                </dt>
+                <dd className="mt-1 text-sm font-medium">{tracked.currentLocation ?? tracked.destinationCity}</dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-1.5 text-xs font-medium text-stone">
+                  <Clock aria-hidden="true" className="size-3.5" />
+                  {dictionary.track.lastUpdate}
+                </dt>
+                <dd className="mt-1 text-sm font-medium">{formatDateTime(locale, tracked.lastUpdate)}</dd>
+              </div>
+              <div>
+                <dt className="flex items-center gap-1.5 text-xs font-medium text-stone">
+                  <Truck aria-hidden="true" className="size-3.5" />
+                  {dictionary.track.estimatedDelivery}
+                </dt>
+                <dd className="mt-1 text-sm font-medium">{formatDate(locale, tracked.estimatedDelivery)}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="rounded-none border border-line bg-canvas p-6">
+              <h2 className="text-base font-medium text-ink">{dictionary.track.timelineTitle}</h2>
+              <ol className="mt-6">
                 {TRACKING_STAGES.map((stage, index) => {
                   const event = tracked.events.find((entry) => entry.stage === stage);
                   const completed = index <= currentIndex;
@@ -214,18 +222,18 @@ export function TrackView({ locale, initialCode = "", initialTracking = null }: 
                           aria-hidden="true"
                           className={cn(
                             "absolute start-[13px] top-7 h-[calc(100%-1.5rem)] w-px",
-                            completed ? "bg-accent/40" : "bg-line",
+                            completed ? "bg-ink" : "bg-hairline-soft",
                           )}
                         />
                       ) : null}
                       <span
                         className={cn(
-                          "relative z-10 grid size-7 shrink-0 place-items-center rounded-full border-2",
+                          "relative z-10 grid size-7 shrink-0 place-items-center rounded-full border",
                           active
-                            ? "border-accent bg-accent text-white"
+                            ? "border-ink bg-ink text-white"
                             : completed
-                              ? "border-accent/40 bg-accent-soft text-accent"
-                              : "border-line bg-surface text-muted",
+                              ? "border-ink bg-stage text-ink"
+                              : "border-line bg-canvas text-muted",
                         )}
                       >
                         {completed && !active ? (
@@ -236,20 +244,20 @@ export function TrackView({ locale, initialCode = "", initialTracking = null }: 
                       </span>
                       <div className={cn("min-w-0 flex-1", !completed && "opacity-60")}>
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <p className={cn("text-sm font-semibold", active ? "text-accent" : "text-ink")}>
+                          <p className={cn("text-sm font-medium", active ? "text-ink" : "text-charcoal")}>
                             {dictionary.track.stages[key as keyof typeof dictionary.track.stages]}
                           </p>
                           {event ? (
-                            <p className="text-[10px] tabular text-muted">
+                            <p className="text-xs tabular-nums text-muted">
                               {formatDateTime(locale, event.occurredAt)}
                             </p>
                           ) : null}
                         </div>
-                        <p className="mt-1 text-[11px] leading-6 text-muted">
+                        <p className="mt-1 text-xs leading-6 text-muted">
                           {event?.note ??
                             dictionary.track.stageNotes[key as keyof typeof dictionary.track.stageNotes]}
                         </p>
-                        <p className="mt-1 flex items-center gap-1.5 text-[10px] text-muted/80">
+                        <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
                           <MapPin aria-hidden="true" className="size-3" />
                           {event?.location ?? tracked.destinationCity}
                         </p>
@@ -260,64 +268,78 @@ export function TrackView({ locale, initialCode = "", initialTracking = null }: 
               </ol>
             </div>
 
-            <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-              <h2 className="text-base font-semibold text-ink">{dictionary.track.orderSummary}</h2>
-              <ul className="mt-3 divide-y divide-line">
-                {tracked.items.map((item) => {
-                  const name = locale === "ar" ? item.nameAr : item.nameTr;
-                  return (
-                    <li key={item.sku} className="flex items-center gap-3 py-3">
-                      <div className="w-14 shrink-0">
-                        <JerseyImage
-                          src={item.image}
-                          alt={name}
-                          clubSlug={item.clubSlug}
-                          sizes="56px"
-                          className="rounded-lg"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="line-clamp-2 text-xs font-semibold leading-5 text-ink">{name}</p>
-                        <p className="text-[10px] text-muted">
-                          {item.size} × {item.quantity}
-                        </p>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="mt-3 border-t border-line pt-3 text-[11px] text-muted">
-                {dictionary.track.shippingAddress}: {tracked.destinationCity}
-              </p>
+            <div className="space-y-4">
+              <div className="rounded-none border border-line bg-canvas p-6">
+                <h2 className="text-base font-medium text-ink">{dictionary.track.orderSummary}</h2>
+                <ul className="mt-3 divide-y divide-hairline-soft">
+                  {tracked.items.map((item) => {
+                    const name = locale === "ar" ? item.nameAr : item.nameTr;
+                    return (
+                      <li key={item.sku} className="flex items-center gap-3 py-3">
+                        <div className="w-14 shrink-0">
+                          <JerseyImage
+                            src={item.image}
+                            alt={name}
+                            clubSlug={item.clubSlug}
+                            sizes="56px"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="line-clamp-2 text-xs font-medium leading-5 text-ink">{name}</p>
+                          <p className="text-[11px] text-muted">
+                            {item.size} × {item.quantity}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="mt-3 border-t border-hairline-soft pt-3 text-xs text-muted">
+                  {dictionary.track.shippingAddress}: {tracked.destinationCity}
+                </p>
+              </div>
+
+              <div className="rounded-none bg-stage p-6">
+                <h2 className="text-sm font-medium text-ink">{dictionary.track.needHelp}</h2>
+                <p className="mt-2 text-xs leading-6 text-muted">{dictionary.track.needHelpBody}</p>
+                <Link
+                  href={`/${locale}/policies/shipping`}
+                  className={buttonStyles({ variant: "outline", size: "sm", className: "mt-4 w-full" })}
+                >
+                  {dictionary.footer.shippingPolicy}
+                </Link>
+              </div>
             </div>
           </div>
-        ) : null}
-      </div>
-
-      <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start">
-        <div className="rounded-2xl border border-line bg-surface p-5">
-          <h2 className="text-sm font-semibold text-ink">{dictionary.track.needHelp}</h2>
-          <p className="mt-2 text-[11px] leading-6 text-muted">{dictionary.track.needHelpBody}</p>
-          <Link href={`/${locale}/policies/shipping`} className={buttonStyles({ variant: "secondary", size: "sm", className: "mt-4 w-full" })}>
-            {dictionary.footer.shippingPolicy}
-          </Link>
         </div>
-
-        <div className="rounded-2xl border border-line bg-stage p-5">
-          <p className="tracking-code text-xs font-medium text-muted">CL-YYYY-XXXX</p>
-          <p className="mt-2 text-sm font-semibold text-ink">{dictionary.track.codeLabel}</p>
-          <p className="mt-1 text-[11px] leading-6 text-muted">{dictionary.track.demoCodes}</p>
+      ) : !loading ? (
+        <div className="grid gap-6 sm:grid-cols-2">
+          <div className="rounded-none bg-stage p-6">
+            <p className="tracking-code text-xs font-medium text-muted">CL-YYYY-XXXX</p>
+            <p className="mt-2 text-base font-medium text-ink">{dictionary.track.codeLabel}</p>
+            <p className="mt-1 text-xs leading-6 text-muted">{dictionary.track.demoCodes}</p>
+          </div>
+          <div className="rounded-none border border-line bg-canvas p-6">
+            <h2 className="text-sm font-medium text-ink">{dictionary.track.needHelp}</h2>
+            <p className="mt-2 text-xs leading-6 text-muted">{dictionary.track.needHelpBody}</p>
+            <Link
+              href={`/${locale}/policies/shipping`}
+              className={buttonStyles({ variant: "secondary", size: "sm", className: "mt-4 w-full" })}
+            >
+              {dictionary.footer.shippingPolicy}
+            </Link>
+          </div>
         </div>
+      ) : null}
 
-        {!tracked && !loading ? (
-          <EmptyState
-            className="bg-surface"
-            icon={<PackageSearch aria-hidden="true" className="size-5" />}
-            title={dictionary.track.title}
-            description={dictionary.track.subtitle}
-          />
-        ) : null}
-      </aside>
+      {!tracked && !loading ? (
+        <EmptyState
+          className="bg-canvas"
+          icon={<PackageSearch aria-hidden="true" className="size-5" />}
+          title={dictionary.track.title}
+          description={dictionary.track.subtitle}
+        />
+      ) : null}
     </div>
   );
 }

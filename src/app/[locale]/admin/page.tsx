@@ -53,30 +53,32 @@ export default async function AdminPage({ params }: AdminPageProps) {
 
   if (user.role !== "admin") {
     return (
-      <div className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col items-center justify-center px-5 py-16 text-center sm:px-8">
-        <span className="grid size-14 place-items-center rounded-full bg-accent-soft text-accent">
-          <Lock aria-hidden="true" className="size-6" />
-        </span>
-        <h1 className="mt-6 text-h1 font-bold tracking-tight text-ink">{dictionary.admin.accessDenied}</h1>
-        <p className="mt-3 max-w-md text-sm leading-7 text-muted">{dictionary.admin.accessDeniedBody}</p>
-        {isDemoModeEnabled() ? (
-          <Link
-            href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/admin`)}`}
-            className="mt-5 text-sm font-semibold text-accent hover:underline"
-          >
-            {dictionary.admin.demoAdminHint}
-          </Link>
-        ) : null}
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <Link
-            href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/admin`)}`}
-            className={buttonStyles({ size: "md" })}
-          >
-            {dictionary.nav.login}
-          </Link>
-          <Link href={`/${locale}`} className={buttonStyles({ variant: "secondary", size: "md" })}>
-            {dictionary.common.backHome}
-          </Link>
+      <div className="bg-canvas">
+        <div className="mx-auto flex min-h-[70vh] w-full max-w-2xl flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
+          <span className="grid size-14 place-items-center rounded-full bg-stage text-ink">
+            <Lock aria-hidden="true" className="size-6" />
+          </span>
+          <h1 className="mt-6 text-h1 font-semibold tracking-tight text-ink">{dictionary.admin.accessDenied}</h1>
+          <p className="mt-3 max-w-md text-sm leading-6 text-muted">{dictionary.admin.accessDeniedBody}</p>
+          {isDemoModeEnabled() ? (
+            <Link
+              href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/admin`)}`}
+              className="mt-5 text-sm font-medium text-ink underline underline-offset-4 hover:text-charcoal"
+            >
+              {dictionary.admin.demoAdminHint}
+            </Link>
+          ) : null}
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/admin`)}`}
+              className={buttonStyles({ size: "md" })}
+            >
+              {dictionary.nav.login}
+            </Link>
+            <Link href={`/${locale}`} className={buttonStyles({ variant: "secondary", size: "md" })}>
+              {dictionary.common.backHome}
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -154,105 +156,106 @@ export default async function AdminPage({ params }: AdminPageProps) {
   ] as const;
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-h1 font-bold text-ink">{dictionary.admin.title}</h1>
-          <p className="mt-2 max-w-xl text-sm leading-7 text-muted">{dictionary.admin.subtitle}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/${locale}/shop`} className={buttonStyles({ variant: "secondary", size: "sm" })}>
-            <Package aria-hidden="true" className="size-4" />
-            {dictionary.admin.viewStore}
-          </Link>
-          <SignOutButton locale={locale} variant="ghost" />
-        </div>
-      </div>
-
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {kpis.map((kpi) => (
-          <div key={kpi.label} className="rounded-2xl border border-line bg-surface p-5">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-muted">{kpi.label}</p>
-              <kpi.icon aria-hidden="true" className={`size-4 ${kpi.tone}`} />
-            </div>
-            <p className="mt-3 text-2xl font-bold tabular tracking-tight text-ink">{kpi.value}</p>
-          </div>
-        ))}
-      </div>
-
-      <nav
-        aria-label={dictionary.admin.title}
-        className="mt-8 flex flex-wrap items-center gap-2 border-b border-line pb-3"
-      >
-        {[
-          { href: "#orders", label: dictionary.admin.orders },
-          { href: "#inventory", label: dictionary.admin.inventory },
-          { href: "#products", label: dictionary.admin.products },
-        ].map((item) => (
-          <a
-            key={item.href}
-            href={item.href}
-            className="rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-ink"
-          >
-            {item.label}
-          </a>
-        ))}
-      </nav>
-
-      <div className="mt-8">
-        <AdminOrders locale={locale} orders={orderRows} />
-      </div>
-
-      <div className="mt-14">
-        <AdminInventory locale={locale} rows={stockRows} />
-      </div>
-
-      <section id="products" aria-labelledby="admin-products-title" className="mt-14">
-        <div className="flex items-end justify-between gap-4">
+    <div className="bg-canvas">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10 lg:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline-soft pb-6">
           <div>
-            <h2 id="admin-products-title" className="text-h3 font-bold text-ink">
-              {dictionary.admin.productsTitle}
-            </h2>
-            <p className="mt-1 text-xs leading-6 text-muted">{dictionary.admin.productsSubtitle}</p>
+            <h1 className="text-h1 font-semibold text-ink">{dictionary.admin.title}</h1>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-muted">{dictionary.admin.subtitle}</p>
           </div>
-          <Badge variant="outline">
-            <Boxes aria-hidden="true" className="size-3.5" />
-            {PRODUCTS.length}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/${locale}/shop`} className={buttonStyles({ variant: "secondary", size: "sm" })}>
+              <Package aria-hidden="true" className="size-4" />
+              {dictionary.admin.viewStore}
+            </Link>
+            <SignOutButton locale={locale} variant="ghost" />
+          </div>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {PRODUCTS.map((product) => (
-            <div
-              key={product.slug}
-              className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3"
-            >
-              <div className="w-16 shrink-0">
-                <JerseyImage
-                  src={product.image}
-                  alt={product.name[locale]}
-                  clubSlug={product.clubSlug}
-                  sizes="64px"
-                  className="rounded-lg"
-                />
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {kpis.map((kpi) => (
+            <div key={kpi.label} className="rounded-none border border-line bg-stage p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-medium text-muted">{kpi.label}</p>
+                <kpi.icon aria-hidden="true" className={`size-4 ${kpi.tone}`} />
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="line-clamp-2 text-[11px] font-semibold leading-5 text-ink">
-                  {product.name[locale]}
-                </p>
-                <p className="mt-1 text-[10px] text-muted">
-                  {dictionary.common.kits[product.kit]} · {product.variants.length} SKU
-                </p>
-                <p className="mt-0.5 text-[10px] font-semibold tabular text-ink">
-                  {formatKurus(locale, lowestPrice(product, "fan"))}
-                </p>
-              </div>
-              <Badge variant="success">{dictionary.admin.active}</Badge>
+              <p className="mt-3 text-2xl font-semibold tabular-nums tracking-tight text-ink">{kpi.value}</p>
             </div>
           ))}
         </div>
-      </section>
+
+        <nav
+          aria-label={dictionary.admin.title}
+          className="mt-8 flex flex-wrap items-center gap-2 border-b border-line pb-4"
+        >
+          {[
+            { href: "#orders", label: dictionary.admin.orders },
+            { href: "#inventory", label: dictionary.admin.inventory },
+            { href: "#products", label: dictionary.admin.products },
+          ].map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="rounded-full border border-line bg-canvas px-4 py-1.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-stage"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="mt-8">
+          <AdminOrders locale={locale} orders={orderRows} />
+        </div>
+
+        <div className="mt-14">
+          <AdminInventory locale={locale} rows={stockRows} />
+        </div>
+
+        <section id="products" aria-labelledby="admin-products-title" className="mt-14">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 id="admin-products-title" className="text-h3 font-semibold text-ink">
+                {dictionary.admin.productsTitle}
+              </h2>
+              <p className="mt-1 text-xs leading-6 text-muted">{dictionary.admin.productsSubtitle}</p>
+            </div>
+            <Badge variant="outline">
+              <Boxes aria-hidden="true" className="size-3.5" />
+              {PRODUCTS.length}
+            </Badge>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {PRODUCTS.map((product) => (
+              <div
+                key={product.slug}
+                className="flex items-center gap-3 rounded-none border border-line bg-canvas p-3"
+              >
+                <div className="w-16 shrink-0">
+                  <JerseyImage
+                    src={product.image}
+                    alt={product.name[locale]}
+                    clubSlug={product.clubSlug}
+                    sizes="64px"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-xs font-medium leading-5 text-ink">
+                    {product.name[locale]}
+                  </p>
+                  <p className="mt-1 text-[11px] text-muted">
+                    {dictionary.common.kits[product.kit]} · {product.variants.length} SKU
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold tabular-nums text-ink">
+                    {formatKurus(locale, lowestPrice(product, "fan"))}
+                  </p>
+                </div>
+                <Badge variant="success">{dictionary.admin.active}</Badge>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

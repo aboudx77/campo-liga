@@ -136,19 +136,19 @@ export function AdminOrders({ locale, orders }: { locale: Locale; orders: AdminO
         <p
           role="status"
           className={cn(
-            "mt-4 rounded-xl border px-4 py-3 text-xs font-medium",
+            "mt-4 rounded-none border px-4 py-3 text-xs font-medium",
             message.tone === "success"
-              ? "border-success/25 bg-success/5 text-success"
-              : "border-error/25 bg-error/5 text-error",
+              ? "border-success bg-canvas text-success"
+              : "border-sale bg-canvas text-sale",
           )}
         >
           {message.text}
         </p>
       ) : null}
 
-      <ul className="mt-4 space-y-3">
+      <ul className="mt-4 divide-y divide-hairline-soft border border-line bg-canvas">
         {filtered.length === 0 ? (
-          <li className="rounded-2xl border border-dashed border-line bg-surface p-8 text-center text-sm text-muted">
+          <li className="p-8 text-center text-sm text-muted">
             {dictionary.admin.noOrders}
           </li>
         ) : null}
@@ -164,7 +164,7 @@ export function AdminOrders({ locale, orders }: { locale: Locale; orders: AdminO
             value === "in_transit" ? "inTransit" : value;
 
           return (
-            <li key={order.id} className="overflow-hidden rounded-2xl border border-line bg-surface">
+            <li key={order.id} className="rounded-none bg-canvas">
               <div className="grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-5">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -177,25 +177,25 @@ export function AdminOrders({ locale, orders }: { locale: Locale; orders: AdminO
                             ? "muted"
                             : order.status === "pending_payment" || order.status === "needs_refund"
                               ? "warning"
-                              : "accent"
+                              : "dark"
                       }
                     >
                       {dictionary.account.orderStatus[order.status]}
                     </Badge>
-                    <span className="tracking-code text-[10px] text-muted">{order.trackingCode}</span>
+                    <span className="tracking-code text-[11px] text-muted">{order.trackingCode}</span>
                   </div>
-                  <p className="mt-2 text-sm font-semibold text-ink">
+                  <p className="mt-2 text-sm font-medium text-ink">
                     {order.customerName} · {order.customerCity}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-muted">
+                  <p className="mt-0.5 text-xs text-muted">
                     {formatDateTime(locale, order.placedAt)} ·{" "}
                     {dictionary.common.items.replace("{count}", String(order.itemsCount))} ·{" "}
-                    <span className="font-semibold tabular text-ink">
+                    <span className="font-semibold tabular-nums text-ink">
                       {formatKurus(locale, order.totalKurus)}
                     </span>
                   </p>
                   {order.currentLocation ? (
-                    <p className="mt-1 flex items-center gap-1.5 text-[11px] text-muted">
+                    <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
                       <MapPin aria-hidden="true" className="size-3" />
                       {order.currentLocation}
                       {order.lastUpdate ? ` · ${formatDateTime(locale, order.lastUpdate)}` : ""}
@@ -205,7 +205,7 @@ export function AdminOrders({ locale, orders }: { locale: Locale; orders: AdminO
 
                 <div className="flex items-center justify-between gap-3 sm:justify-end">
                   {currentStage ? (
-                    <span className="hidden text-[11px] font-medium text-muted sm:block">
+                    <span className="hidden text-xs font-medium text-muted sm:block">
                       {dictionary.track.stages[stageKey(currentStage) as keyof typeof dictionary.track.stages]}
                     </span>
                   ) : null}
@@ -231,7 +231,7 @@ export function AdminOrders({ locale, orders }: { locale: Locale; orders: AdminO
                 <form
                   id={`shipment-${order.id}`}
                   onSubmit={(event) => submit(event, order)}
-                  className="border-t border-line bg-canvas p-4 sm:p-5"
+                  className="border-t border-hairline-soft bg-stage p-4 sm:p-5"
                 >
                   <div className="grid gap-4 sm:grid-cols-3">
                     <Field label={dictionary.admin.stage} htmlFor={`stage-${order.id}`} required>

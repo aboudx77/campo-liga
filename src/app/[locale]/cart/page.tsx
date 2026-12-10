@@ -20,11 +20,15 @@ export default async function CartPage({ params }: CartPageProps) {
   const dictionary = getDictionary(locale);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
-      <h1 className="text-h1 font-bold text-ink">{dictionary.cart.title}</h1>
-      <p className="mt-3 max-w-xl text-sm leading-7 text-muted">{dictionary.cart.demoNotice}</p>
-      <div className="mt-10">
-        <CartPageView locale={locale} />
+    <div className="bg-canvas">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10 lg:py-14">
+        <div className="border-b border-hairline-soft pb-6">
+          <h1 className="text-h1 font-semibold text-ink">{dictionary.cart.title}</h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-muted">{dictionary.cart.demoNotice}</p>
+        </div>
+        <div className="mt-8">
+          <CartPageView locale={locale} />
+        </div>
       </div>
     </div>
   );

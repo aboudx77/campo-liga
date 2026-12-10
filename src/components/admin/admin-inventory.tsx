@@ -107,7 +107,7 @@ export function AdminInventory({ locale, rows }: { locale: Locale; rows: AdminSt
               className="ps-9"
             />
           </div>
-          <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink">
+          <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-none border border-line bg-canvas px-3.5 text-xs font-medium text-ink">
             <input
               type="checkbox"
               checked={lowOnly}
@@ -115,7 +115,7 @@ export function AdminInventory({ locale, rows }: { locale: Locale; rows: AdminSt
                 setLowOnly(event.target.checked);
                 setPage(0);
               }}
-              className="size-4 accent-[var(--accent-primary)]"
+              className="size-4 accent-ink"
             />
             {dictionary.admin.lowStockCount}
           </label>
@@ -126,20 +126,20 @@ export function AdminInventory({ locale, rows }: { locale: Locale; rows: AdminSt
         <p
           role="status"
           className={cn(
-            "mt-4 rounded-xl border px-4 py-3 text-xs font-medium",
+            "mt-4 rounded-none border px-4 py-3 text-xs font-medium",
             message.tone === "success"
-              ? "border-success/25 bg-success/5 text-success"
-              : "border-error/25 bg-error/5 text-error",
+              ? "border-success bg-canvas text-success"
+              : "border-sale bg-canvas text-sale",
           )}
         >
           {message.text}
         </p>
       ) : null}
 
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-surface">
+      <div className="mt-4 overflow-x-auto rounded-none border border-line bg-canvas">
         <table className="w-full min-w-[760px] border-collapse text-start text-xs">
           <thead>
-            <tr className="border-b border-line bg-canvas text-muted">
+            <tr className="border-b border-line bg-stage text-muted">
               <th scope="col" className="px-4 py-3 text-start font-medium">
                 {dictionary.admin.product}
               </th>
@@ -163,7 +163,7 @@ export function AdminInventory({ locale, rows }: { locale: Locale; rows: AdminSt
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="divide-y divide-hairline-soft">
             {visible.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-10 text-center text-muted">
@@ -175,14 +175,14 @@ export function AdminInventory({ locale, rows }: { locale: Locale; rows: AdminSt
               const value = edits[row.sku] ?? row.stock;
               const dirty = edits[row.sku] !== undefined && edits[row.sku] !== row.stock;
               return (
-                <tr key={row.sku} className={cn(row.available === 0 && "bg-error/[0.03]")}>
+                <tr key={row.sku} className={cn(row.available === 0 && "bg-stage")}>
                   <td className="px-4 py-2.5">
                     <p className="font-medium text-ink">{row.productName}</p>
-                    <p className="text-[10px] text-muted">{row.clubName}</p>
+                    <p className="text-[11px] text-muted">{row.clubName}</p>
                   </td>
                   <td className="px-3 py-2.5 text-muted">{row.variantLabel}</td>
                   <td className="px-3 py-2.5">
-                    <span className="tracking-code text-[10px] text-muted">{row.sku}</span>
+                    <span className="tracking-code text-[11px] text-muted">{row.sku}</span>
                   </td>
                   <td className="px-3 py-2.5 text-end">
                     <label htmlFor={`stock-${row.sku}`} className="sr-only">
@@ -200,7 +200,7 @@ export function AdminInventory({ locale, rows }: { locale: Locale; rows: AdminSt
                           [row.sku]: Math.max(0, Math.trunc(Number(event.target.value) || 0)),
                         }))
                       }
-                      className="h-9 w-20 rounded-lg border border-line bg-canvas px-2 text-end text-xs tabular text-ink outline-none focus:border-ink"
+                      className="h-9 w-20 rounded-none border border-line bg-canvas px-2 text-end text-xs tabular-nums text-ink outline-none focus:border-ink"
                     />
                   </td>
                   <td className="px-3 py-2.5 text-end tabular text-muted">{row.reserved}</td>

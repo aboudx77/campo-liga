@@ -257,9 +257,9 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
 
   if (!hydrated) {
     return (
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <Skeleton className="h-[520px] rounded-2xl" />
-        <Skeleton className="h-80 rounded-2xl" />
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <Skeleton className="h-[520px] rounded-none" />
+        <Skeleton className="h-80 rounded-none" />
       </div>
     );
   }
@@ -280,19 +280,19 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
       <div>
         {order ? (
-          <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8">
+          <div className="rounded-none border border-line bg-canvas p-6 sm:p-8">
             <div className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-full bg-accent-soft text-accent">
+              <span className="grid size-11 place-items-center rounded-full bg-stage text-ink">
                 <CreditCard aria-hidden="true" className="size-5" />
               </span>
               <div>
                 <p className="text-xs font-medium text-muted">
                   {dictionary.checkout.orderNumber} #{order.orderNumber}
                 </p>
-                <h2 className="text-lg font-semibold text-ink">{dictionary.checkout.demoPaymentTitle}</h2>
+                <h2 className="text-lg font-medium text-ink">{dictionary.checkout.demoPaymentTitle}</h2>
               </div>
             </div>
 
@@ -300,14 +300,14 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
               {dictionary.checkout.demoPaymentBody}
             </Alert>
 
-            <div className="mt-5 rounded-xl border border-line bg-canvas p-4">
+            <div className="mt-5 rounded-none border border-line bg-stage p-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-medium text-muted">
                   {dictionary.checkout.reservationLabel}
                 </p>
                 <p
                   className={`tracking-code text-lg font-semibold ${
-                    expired ? "text-error" : countdown <= 300 ? "text-warning" : "text-ink"
+                    expired ? "text-sale" : countdown <= 300 ? "text-warning" : "text-ink"
                   }`}
                 >
                   {formatCountdown(countdown)}
@@ -318,21 +318,21 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                 value={(countdown / (30 * 60)) * 100}
                 label={dictionary.checkout.countdownLabel.replace("{time}", "")}
               />
-              <p className="mt-2 text-[11px] text-muted">
+              <p className="mt-2 text-xs text-muted">
                 {expired
                   ? dictionary.checkout.countdownExpired
                   : dictionary.checkout.countdownLabel.replace("{time}", formatCountdown(countdown))}
               </p>
             </div>
 
-            <dl className="mt-5 space-y-2 text-sm">
+            <dl className="mt-5 space-y-2.5 text-sm">
               <div className="flex items-center justify-between">
                 <dt className="text-muted">{dictionary.checkout.trackingCode}</dt>
                 <dd className="tracking-code font-semibold text-ink">{order.trackingCode}</dd>
               </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-muted">{dictionary.checkout.total}</dt>
-                <dd className="font-bold tabular text-ink">{formatKurus(locale, order.totalKurus)}</dd>
+              <div className="flex items-center justify-between border-t border-hairline-soft pt-2.5">
+                <dt className="font-medium text-ink">{dictionary.checkout.total}</dt>
+                <dd className="font-semibold tabular-nums text-ink">{formatKurus(locale, order.totalKurus)}</dd>
               </div>
             </dl>
 
@@ -351,7 +351,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
               <Lock aria-hidden="true" className="size-4" />
               {confirming ? dictionary.checkout.processing : dictionary.checkout.demoPayButton}
             </Button>
-            <p className="mt-3 text-center text-[11px] leading-5 text-muted">
+            <p className="mt-3 text-center text-xs leading-5 text-muted">
               {dictionary.checkout.mockNotice}
             </p>
             {expired ? (
@@ -363,13 +363,13 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
             ) : null}
           </div>
         ) : (
-          <form onSubmit={submit} noValidate className="space-y-6">
+          <form onSubmit={submit} noValidate className="space-y-8">
             {formError ? <Alert variant="error">{formError}</Alert> : null}
             {conflict ? (
               <Alert variant="error" title={dictionary.checkout.stockConflict}>
                 <p>{dictionary.checkout.stockConflictBody}</p>
                 {conflict.sku ? (
-                  <p className="mt-2 font-mono text-[11px]">
+                  <p className="mt-2 font-mono text-xs">
                     {conflict.sku} · {dictionary.admin.available}: {conflict.available}
                   </p>
                 ) : null}
@@ -379,8 +379,8 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
               </Alert>
             ) : null}
 
-            <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-              <h2 className="text-base font-semibold text-ink">{dictionary.checkout.contactTitle}</h2>
+            <section className="rounded-none bg-canvas">
+              <h2 className="text-lg font-medium text-ink">{dictionary.checkout.contactTitle}</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <Field
                   label={dictionary.checkout.fullName}
@@ -426,8 +426,8 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
               </div>
             </section>
 
-            <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-              <h2 className="text-base font-semibold text-ink">{dictionary.checkout.shippingTitle}</h2>
+            <section className="rounded-none border-t border-line bg-canvas pt-8">
+              <h2 className="text-lg font-medium text-ink">{dictionary.checkout.shippingTitle}</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <Field label={dictionary.checkout.city} htmlFor="co-city" required error={errors.city}>
                   <Input
@@ -499,19 +499,19 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                   type="checkbox"
                   checked={saveAddress}
                   onChange={(event) => setSaveAddress(event.target.checked)}
-                  className="size-4 accent-[var(--accent-primary)]"
+                  className="size-4 accent-ink"
                 />
                 {dictionary.checkout.saveAddress}
               </label>
             </section>
 
-            <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-              <h2 className="text-base font-semibold text-ink">{dictionary.checkout.paymentTitle}</h2>
-              <div className="mt-4 flex items-start gap-3 rounded-xl border border-line bg-canvas p-4">
-                <Wallet aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent" />
+            <section className="rounded-none border-t border-line bg-canvas pt-8">
+              <h2 className="text-lg font-medium text-ink">{dictionary.checkout.paymentTitle}</h2>
+              <div className="mt-4 flex items-start gap-3 rounded-none border border-line bg-stage p-4">
+                <Wallet aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-ink" />
                 <div>
-                  <p className="text-sm font-semibold text-ink">{dictionary.checkout.demoPaymentTitle}</p>
-                  <p className="mt-1 text-[11px] leading-6 text-muted">
+                  <p className="text-sm font-medium text-ink">{dictionary.checkout.demoPaymentTitle}</p>
+                  <p className="mt-1 text-xs leading-6 text-muted">
                     {dictionary.checkout.demoPaymentBody}
                   </p>
                   <p className="mt-2 text-xs text-muted">
@@ -519,7 +519,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                   </p>
                 </div>
               </div>
-              <p className="mt-3 flex items-center gap-2 text-[11px] text-success">
+              <p className="mt-3 flex items-center gap-2 text-xs text-success">
                 <Lock aria-hidden="true" className="size-3.5" />
                 {dictionary.checkout.securePayment}
               </p>
@@ -532,31 +532,30 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
         )}
       </div>
 
-      <aside className="lg:sticky lg:top-32 lg:self-start">
-        <div className="rounded-2xl border border-line bg-surface p-5">
-          <h2 className="text-base font-semibold text-ink">{dictionary.checkout.summaryTitle}</h2>
+      <aside className="lg:sticky lg:top-28 lg:self-start">
+        <div className="rounded-none bg-stage p-6">
+          <h2 className="text-lg font-medium text-ink">{dictionary.checkout.summaryTitle}</h2>
 
-          <ul className="mt-4 max-h-72 space-y-3 overflow-y-auto pe-1">
+          <ul className="mt-4 max-h-72 divide-y divide-hairline-soft overflow-y-auto pe-1">
             {items.map((item) => {
               const name = locale === "ar" ? item.nameAr : item.nameTr;
               return (
-                <li key={item.sku} className="flex gap-3">
+                <li key={item.sku} className="flex gap-3 py-3 first:pt-0 last:pb-0">
                   <div className="w-14 shrink-0">
                     <JerseyImage
                       src={item.image}
                       alt={name}
                       clubSlug={item.clubSlug}
                       sizes="56px"
-                      className="rounded-lg"
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-[12px] font-semibold leading-5 text-ink">{name}</p>
-                    <p className="text-[10px] text-muted">
+                    <p className="line-clamp-2 text-xs font-medium leading-5 text-ink">{name}</p>
+                    <p className="text-[11px] text-muted">
                       {item.size} · {dictionary.common.versions[item.version]} × {item.quantity}
                     </p>
                   </div>
-                  <p className="shrink-0 text-[11px] font-semibold tabular text-ink">
+                  <p className="shrink-0 text-xs font-semibold tabular-nums text-ink">
                     {formatKurus(locale, item.priceKurus * item.quantity)}
                   </p>
                 </li>
@@ -564,7 +563,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
             })}
           </ul>
 
-          <div className="mt-4 rounded-xl bg-stage p-3">
+          <div className="mt-5 rounded-none border border-hairline-soft bg-canvas p-3.5">
             <Progress
               value={progress}
               label={dictionary.cart.freeShippingProgress.replace("{amount}", "")}
@@ -576,26 +575,26 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
             />
           </div>
 
-          <dl className="mt-4 space-y-2 text-sm">
+          <dl className="mt-5 space-y-2.5 text-sm">
             <div className="flex items-center justify-between">
               <dt className="text-muted">{dictionary.checkout.subtotal}</dt>
-              <dd className="font-medium tabular text-ink">{formatKurus(locale, totals.subtotalKurus)}</dd>
+              <dd className="font-medium tabular-nums text-ink">{formatKurus(locale, totals.subtotalKurus)}</dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-muted">{dictionary.checkout.shipping}</dt>
-              <dd className={`font-medium tabular ${totals.freeShipping ? "text-success" : "text-ink"}`}>
+              <dd className={`font-medium tabular-nums ${totals.freeShipping ? "text-success" : "text-ink"}`}>
                 {totals.freeShipping ? dictionary.checkout.freeShipping : formatKurus(locale, totals.shippingKurus)}
               </dd>
             </div>
-            <div className="flex items-center justify-between border-t border-line pt-2.5 text-base">
-              <dt className="font-semibold text-ink">{dictionary.checkout.total}</dt>
-              <dd className="font-bold tabular text-ink">{formatKurus(locale, totals.totalKurus)}</dd>
+            <div className="flex items-center justify-between border-t border-line pt-3 text-base">
+              <dt className="font-medium text-ink">{dictionary.checkout.total}</dt>
+              <dd className="font-semibold tabular-nums text-ink">{formatKurus(locale, totals.totalKurus)}</dd>
             </div>
           </dl>
-          <p className="mt-2 text-[10px] text-muted">{dictionary.checkout.taxNote}</p>
+          <p className="mt-2.5 text-xs text-muted">{dictionary.checkout.taxNote}</p>
 
           {!order ? (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-warning/20 bg-warning/5 p-3 text-[11px] leading-5 text-warning">
+            <div className="mt-4 flex items-start gap-2 rounded-none border border-warning/30 bg-canvas p-3 text-xs leading-5 text-warning">
               <AlertTriangle aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
               {dictionary.checkout.countdownLabel.replace("{time}", "30:00")}
             </div>

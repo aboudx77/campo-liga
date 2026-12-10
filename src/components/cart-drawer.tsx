@@ -95,11 +95,11 @@ export function CartDrawer({ locale }: { locale: Locale }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-title"
-        className="absolute inset-y-0 end-0 flex h-full w-full max-w-md flex-col bg-canvas shadow-lift"
+        className="absolute inset-y-0 end-0 flex h-full w-full max-w-md flex-col rounded-none border-s border-line bg-canvas"
       >
-        <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+        <div className="flex items-center justify-between gap-4 border-b border-hairline-soft px-5 py-4">
           <div className="flex items-center gap-3">
-            <h2 id="cart-title" className="text-lg font-semibold text-ink">
+            <h2 id="cart-title" className="text-lg font-medium text-ink">
               {dictionary.cart.title}
             </h2>
             <Badge variant="muted">
@@ -110,7 +110,7 @@ export function CartDrawer({ locale }: { locale: Locale }) {
             type="button"
             onClick={closeCart}
             aria-label={dictionary.cart.close}
-            className="grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-stage"
+            className="grid size-10 place-items-center rounded-full text-ink transition-colors duration-150 hover:bg-stage"
           >
             <X aria-hidden="true" className="size-5" />
           </button>
@@ -118,8 +118,8 @@ export function CartDrawer({ locale }: { locale: Locale }) {
 
         {!hydrated ? (
           <div className="space-y-4 p-5">
-            <div className="h-24 animate-pulse rounded-xl bg-line/60" />
-            <div className="h-24 animate-pulse rounded-xl bg-line/60" />
+            <div className="h-24 animate-pulse rounded-none bg-hairline-soft" />
+            <div className="h-24 animate-pulse rounded-none bg-hairline-soft" />
           </div>
         ) : items.length === 0 ? (
           <div className="flex flex-1 items-center p-5">
@@ -141,7 +141,7 @@ export function CartDrawer({ locale }: { locale: Locale }) {
           </div>
         ) : (
           <>
-            <div className="border-b border-line px-5 py-4">
+            <div className="rounded-none border-b border-hairline-soft bg-stage px-5 py-4">
               <Progress
                 value={progress}
                 label={dictionary.cart.freeShippingProgress.replace("{amount}", "")}
@@ -156,11 +156,11 @@ export function CartDrawer({ locale }: { locale: Locale }) {
               />
             </div>
 
-            <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
+            <ul className="flex-1 divide-y divide-hairline-soft overflow-y-auto px-5">
               {items.map((item) => {
                 const name = locale === "ar" ? item.nameAr : item.nameTr;
                 return (
-                  <li key={item.sku} className="flex gap-3 py-4">
+                  <li key={item.sku} className="flex gap-3.5 py-4">
                     <a
                       href={`/${locale}/product/${item.productSlug}`}
                       onClick={closeCart}
@@ -171,7 +171,6 @@ export function CartDrawer({ locale }: { locale: Locale }) {
                         alt={name}
                         clubSlug={item.clubSlug}
                         sizes="80px"
-                        className="rounded-lg"
                       />
                     </a>
                     <div className="min-w-0 flex-1">
@@ -179,7 +178,7 @@ export function CartDrawer({ locale }: { locale: Locale }) {
                         <a
                           href={`/${locale}/product/${item.productSlug}`}
                           onClick={closeCart}
-                          className="line-clamp-2 text-sm font-semibold leading-6 text-ink hover:text-accent"
+                          className="line-clamp-2 text-sm font-medium leading-6 text-ink transition-colors duration-150 hover:text-charcoal"
                         >
                           {name}
                         </a>
@@ -187,12 +186,12 @@ export function CartDrawer({ locale }: { locale: Locale }) {
                           type="button"
                           onClick={() => removeItem(item.sku)}
                           aria-label={`${dictionary.cart.remove} ${name}`}
-                          className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-stage hover:text-error"
+                          className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-stage hover:text-sale"
                         >
                           <Trash2 aria-hidden="true" className="size-4" />
                         </button>
                       </div>
-                      <p className="mt-0.5 text-[11px] text-muted">
+                      <p className="mt-0.5 text-xs text-muted">
                         {dictionary.common.categories[item.category]} ·{" "}
                         {dictionary.common.versions[item.version]} · {item.size}
                       </p>
@@ -214,7 +213,7 @@ export function CartDrawer({ locale }: { locale: Locale }) {
               })}
             </ul>
 
-            <div className="border-t border-line bg-surface px-5 py-5">
+            <div className="rounded-none border-t border-line bg-canvas px-5 py-5">
               <dl className="space-y-2 text-sm">
                 <div className="flex items-center justify-between">
                   <dt className="text-muted">{dictionary.cart.subtotal}</dt>
@@ -230,9 +229,9 @@ export function CartDrawer({ locale }: { locale: Locale }) {
                       : formatKurus(locale, totals.shippingKurus)}
                   </dd>
                 </div>
-                <div className="flex items-center justify-between border-t border-line pt-3 text-base">
-                  <dt className="font-semibold text-ink">{dictionary.cart.total}</dt>
-                  <dd className="font-bold tabular-nums text-ink">
+                <div className="flex items-center justify-between border-t border-hairline-soft pt-3 text-base">
+                  <dt className="font-medium text-ink">{dictionary.cart.total}</dt>
+                  <dd className="font-semibold tabular-nums text-ink">
                     {formatKurus(locale, totals.totalKurus)}
                   </dd>
                 </div>
@@ -245,7 +244,7 @@ export function CartDrawer({ locale }: { locale: Locale }) {
               >
                 {dictionary.cart.checkout}
               </a>
-              <p className="mt-3 text-center text-[11px] leading-5 text-muted">
+              <p className="mt-3 text-center text-xs leading-5 text-muted">
                 {dictionary.cart.demoNotice}
               </p>
             </div>

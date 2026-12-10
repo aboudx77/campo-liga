@@ -104,7 +104,7 @@ export function CancelOrderButton({
           id={`cancel-${orderId}`}
           role="alertdialog"
           aria-label={`${dictionary.account.cancelOrder} #${orderNumber}`}
-          className="rounded-xl border border-error/25 bg-error/5 p-3 text-start"
+          className="rounded-none border border-sale bg-canvas p-3 text-start"
         >
           <p className="text-xs leading-6 text-ink">{dictionary.account.cancelConfirm}</p>
           <div className="mt-2 flex items-center gap-2">
