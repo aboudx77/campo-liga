@@ -2,7 +2,7 @@
   "sop_version": "1.0.0",
   "project_mode": "showcase",
   "initialized_at": "2026-12-09T23:16:01.291Z",
-  "current_phase": "07",
+  "current_phase": "08",
   "phase_order": [
     "00",
     "01",
@@ -115,16 +115,21 @@
     },
     "07": {
       "slug": "qa-perf-security",
-      "status": "in_progress",
-      "script_result": null,
-      "approved_by_user": false,
-      "approved_at": null,
-      "git_commit": null,
+      "status": "approved",
+      "script_result": {
+        "passed": true,
+        "script": "pnpm build + pnpm test + pnpm test:e2e + check-env-security.mjs",
+        "summary": "Build, unit tests (22), Playwright E2E (4 including Last-Item Race Test), security, and technical SEO verified",
+        "timestamp": "2026-12-10T09:17:51.086Z"
+      },
+      "approved_by_user": true,
+      "approved_at": "2026-12-10T09:17:51.153Z",
+      "git_commit": "gate(07): qa-perf-security verified & approved",
       "override_reason": null
     },
     "08": {
       "slug": "release",
-      "status": "locked",
+      "status": "in_progress",
       "script_result": null,
       "approved_by_user": false,
       "approved_at": null,

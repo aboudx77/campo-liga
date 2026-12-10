@@ -3,7 +3,7 @@ import { apiError, apiJson } from "@/lib/api/responses";
 import { getAvailableStock } from "@/lib/services/local/store";
 
 const schema = z.object({
-  skus: z.array(z.string().trim().min(3).max(80)).min(1).max(120),
+  skus: z.array(z.string().trim().min(3).max(80)).min(1).max(1000),
 });
 
 export async function POST(request: Request) {

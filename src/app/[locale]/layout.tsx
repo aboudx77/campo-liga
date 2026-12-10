@@ -80,10 +80,24 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   if (!isLocale(locale)) notFound();
 
   const normalized = locale as Locale;
+  const dictionary = getDictionary(normalized);
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    name: dictionary.brand.latin,
+    alternateName: dictionary.brand.name,
+    url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+    currenciesAccepted: "TRY",
+    areaServed: "TR",
+  };
 
   return (
     <html lang={normalized} dir={localeDirection[normalized]} suppressHydrationWarning>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-white"
