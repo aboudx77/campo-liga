@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { locales } from "@/lib/i18n/config";
 import { PRODUCTS } from "@/lib/catalog/products";
+import { getSiteUrl } from "@/lib/utils/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+  const baseUrl = getSiteUrl();
   const now = new Date();
   const staticPaths = [
     "",

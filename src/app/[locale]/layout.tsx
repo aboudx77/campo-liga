@@ -18,6 +18,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { isLocale, localeDirection, locales, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { getSiteUrl } from "@/lib/utils/site-url";
 
 type LocaleLayoutProps = {
   children: React.ReactNode;
@@ -35,7 +36,7 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const dictionary = getDictionary(locale);
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(getSiteUrl()),
     title: {
       default: `${dictionary.brand.name} — ${dictionary.brand.latin}`,
       template: `%s | ${dictionary.brand.latin}`,
@@ -86,7 +87,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
     "@type": "Store",
     name: dictionary.brand.latin,
     alternateName: dictionary.brand.name,
-    url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+    url: getSiteUrl(),
     currenciesAccepted: "TRY",
     areaServed: "TR",
   };
