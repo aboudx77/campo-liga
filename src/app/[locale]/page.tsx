@@ -8,7 +8,7 @@ import { ProductCard } from "@/components/product-card";
 import { buttonStyles } from "@/components/ui/button";
 import { getFeaturedProducts, getProduct, lowestPrice } from "@/lib/catalog/products";
 import { getClub, CLUBS } from "@/lib/catalog/clubs";
-import { kitLabel } from "@/lib/catalog/labels";
+import { kitLabel, versionLabel } from "@/lib/catalog/labels";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -115,6 +115,7 @@ export default async function HomePage({ params }: HomePageProps) {
           cta: dictionary.home.cta,
           switcherLabel: dictionary.home.kitSwitcherLabel,
           viewKit: dictionary.home.viewKit,
+          playerLabel: versionLabel(dictionary, "player"),
         }}
       />
 
@@ -123,20 +124,21 @@ export default async function HomePage({ params }: HomePageProps) {
           {editorialTiles.map((tile) => (
             <div
               key={tile.href}
-              className="group relative aspect-[4/5] overflow-hidden rounded-none bg-ink"
+              className="group relative aspect-[4/5] overflow-hidden rounded-none bg-stage"
             >
               <Image
                 src={tile.image}
                 alt={tile.title}
                 fill
+                quality={90}
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+                className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
               />
-              <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-ink/90 via-ink/30 to-transparent p-6 sm:p-8 lg:p-10">
-                <h2 className="text-h2 font-medium text-white">{tile.title}</h2>
-                <p className="mt-2 max-w-md text-sm leading-relaxed text-white/80">{tile.body}</p>
+              <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end bg-gradient-to-t from-stage via-stage/85 to-transparent p-6 pt-20 sm:p-8 sm:pt-24 lg:p-10">
+                <h2 className="text-h2 font-medium text-ink">{tile.title}</h2>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-charcoal">{tile.body}</p>
                 <div className="mt-5">
-                  <Link href={tile.href} className={buttonStyles({ variant: "onImage", size: "md" })}>
+                  <Link href={tile.href} className={buttonStyles({ variant: "primary", size: "md" })}>
                     {tile.cta}
                   </Link>
                 </div>
@@ -186,17 +188,18 @@ export default async function HomePage({ params }: HomePageProps) {
               <Link
                 key={tile.key}
                 href={`/${normalized}/shop?category=${tile.key}`}
-                className="group relative block aspect-[4/5] overflow-hidden rounded-none bg-ink"
+                className="group relative block aspect-[4/5] overflow-hidden rounded-none bg-stage"
               >
                 <Image
                   src={tile.image}
                   alt={label}
                   fill
+                  quality={90}
                   sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+                  className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
                 />
-                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-ink/75 via-transparent to-transparent p-6">
-                  <span className={buttonStyles({ variant: "onImage", size: "md" })}>{label}</span>
+                <div className="absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-stage/90 via-transparent to-transparent p-6 pt-20">
+                  <span className={buttonStyles({ variant: "primary", size: "md" })}>{label}</span>
                 </div>
               </Link>
             );

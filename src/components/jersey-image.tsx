@@ -46,6 +46,7 @@ export function JerseyImage({
           src={src}
           alt={alt}
           fill
+          quality={90}
           priority={priority}
           sizes={sizes}
           onError={() => setFailedSrc(src)}

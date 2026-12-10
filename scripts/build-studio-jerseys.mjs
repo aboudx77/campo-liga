@@ -3,13 +3,14 @@
  * Build all 22 photorealistic studio jersey WebPs from the 13 Nano Banana
  * ghost-mannequin renders in .sop/studio-renders/.
  *
- * - Resize/crop to 900x1200 (3:4), WebP quality 86.
+ * - Resize/crop to 1200x1600 (3:4) with Lanczos3 + micro-texture sharpening.
  * - Derive the 9 missing kits with mask-aware fabric color grading so the
  *   studio backdrop stays untouched and folds/micro-mesh survive every tint.
- * - Neutralize the warm studio backdrop (#EFEDE6 / #F0ECE4) cleanly to pure
- *   Nike Soft Cloud #F5F5F5 (rgb(245, 245, 245)) with feathered boundary
- *   transition so white jerseys remain crisp with zero harsh edges.
+ * - Apply smooth continuous color-temperature neutralization on edge-connected
+ *   neutral studio pixels (chroma <= 18) toward pure #F5F5F5 (245, 245, 245),
+ *   preserving smooth luminosity gradients in the soft floor shadow oval.
  * - Composite the club's authentic crest onto the left-chest shield.
+ * - Encode WebP at quality 93 with 4:4:4 chroma (smartSubsample: false).
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -20,8 +21,8 @@ const SRC = path.join(ROOT, ".sop", "studio-renders");
 const CRESTS = path.join(ROOT, "public", "clubs");
 const OUT = path.join(ROOT, "public", "jerseys");
 
-const WIDTH = 900;
-const HEIGHT = 1200;
+const WIDTH = 1200;
+const HEIGHT = 1600;
 const STUDIO_BG = [245, 245, 245];
 
 /** Shield bounding boxes measured from the source renders (864x1152 space). */
@@ -167,29 +168,42 @@ function estimateBackdrop(data, width, height, channels) {
   return sum.map((value) => value / count);
 }
 
+const smoothstep = (edge0, edge1, value) => {
+  const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
 /**
- * Flood-fill the warm studio backdrop from the frame border using both
- * distance from the corner studio swatch and its warm R>B signature,
- * so cool-white jersey fabrics (#E6E6E9) are never entered.
+ * Flood-fill edge-connected neutral studio pixels (chroma <= 18, warm R>B cast,
+ * luma >= 155) from the frame border so both the studio backdrop and the soft
+ * floor shadow oval are captured continuously, while cool-white jersey fabrics
+ * (B >= R) are never entered.
  */
 function buildBackgroundMask(data, width, height, channels, backdrop) {
   const mask = new Uint8Array(width * height);
   const stack = [];
-  const isBackdrop = (i) => {
+  const shadowZoneY = Math.round(height * 0.86);
+  const isNeutralStudio = (i) => {
     const p = i * channels;
     const r = data[p];
     const g = data[p + 1];
     const b = data[p + 2];
+    const y = (i - (i % width)) / width;
+    if (y >= shadowZoneY) {
+      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      return chroma <= 18 && r - b >= 1 && luma >= 155;
+    }
     const dr = Math.abs(r - backdrop[0]);
     const dg = Math.abs(g - backdrop[1]);
     const db = Math.abs(b - backdrop[2]);
-    return dr <= 11 && dg <= 11 && db <= 12 && r - b >= 1;
+    return dr <= 13 && dg <= 13 && db <= 14 && r - b >= 1;
   };
 
   for (let x = 0; x < width; x += 1) {
     for (const y of [0, height - 1]) {
       const i = y * width + x;
-      if (!mask[i] && isBackdrop(i)) {
+      if (!mask[i] && isNeutralStudio(i)) {
         mask[i] = 1;
         stack.push(i);
       }
@@ -198,7 +212,7 @@ function buildBackgroundMask(data, width, height, channels, backdrop) {
   for (let y = 0; y < height; y += 1) {
     for (const x of [0, width - 1]) {
       const i = y * width + x;
-      if (!mask[i] && isBackdrop(i)) {
+      if (!mask[i] && isNeutralStudio(i)) {
         mask[i] = 1;
         stack.push(i);
       }
@@ -217,7 +231,7 @@ function buildBackgroundMask(data, width, height, channels, backdrop) {
     ];
     for (const n of neighbors) {
       if (n < 0 || mask[n]) continue;
-      if (!isBackdrop(n)) continue;
+      if (!isNeutralStudio(n)) continue;
       mask[n] = 1;
       stack.push(n);
     }
@@ -227,73 +241,51 @@ function buildBackgroundMask(data, width, height, channels, backdrop) {
 }
 
 /**
- * Neutralize connected studio backdrop pixels cleanly to pure Nike #F5F5F5
- * (245, 245, 245) with a 2px feathered transition at the garment boundary.
+ * Smooth continuous color-temperature neutralization on edge-connected neutral
+ * pixels (chroma <= 18): maps the warm studio tone (backdropR, backdropG,
+ * backdropB) cleanly to exact neutral #F5F5F5 (245, 245, 245) while
+ * preserving smooth luminosity gradients in the soft floor shadow oval.
  */
 function neutralizeStudioBackdrop(data, mask, width, height, channels, backdrop) {
   const total = width * height;
-  // Compute truncated distance-to-foreground (0 = foreground, 1..3 = bg distance)
-  const dist = new Uint8Array(total);
-  for (let i = 0; i < total; i += 1) {
-    if (!mask[i]) {
-      dist[i] = 0;
-      continue;
-    }
-    const x = i % width;
-    const y = (i - x) / width;
-    let nearFg = false;
-    for (let dy = -1; dy <= 1 && !nearFg; dy += 1) {
-      const ny = y + dy;
-      if (ny < 0 || ny >= height) continue;
-      for (let dx = -1; dx <= 1; dx += 1) {
-        const nx = x + dx;
-        if (nx >= 0 && nx < width && !mask[ny * width + nx]) {
-          nearFg = true;
-          break;
-        }
-      }
-    }
-    dist[i] = nearFg ? 1 : 3;
-  }
-
-  // Mark distance-2 ring around distance-1 pixels for smooth 2px feather
-  for (let i = 0; i < total; i += 1) {
-    if (dist[i] !== 3) continue;
-    const x = i % width;
-    const y = (i - x) / width;
-    let nearOne = false;
-    for (let dy = -1; dy <= 1 && !nearOne; dy += 1) {
-      const ny = y + dy;
-      if (ny < 0 || ny >= height) continue;
-      for (let dx = -1; dx <= 1; dx += 1) {
-        const nx = x + dx;
-        if (nx >= 0 && nx < width && dist[ny * width + nx] === 1) {
-          nearOne = true;
-          break;
-        }
-      }
-    }
-    if (nearOne) dist[i] = 2;
-  }
+  const bgLuma = 0.2126 * backdrop[0] + 0.7152 * backdrop[1] + 0.0722 * backdrop[2];
+  const targetScale = STUDIO_BG[0] / Math.max(bgLuma, 1);
 
   for (let i = 0; i < total; i += 1) {
     const p = i * channels;
-    if (dist[i] >= 3) {
-      data[p] = STUDIO_BG[0];
-      data[p + 1] = STUDIO_BG[1];
-      data[p + 2] = STUDIO_BG[2];
-    } else if (dist[i] === 2) {
-      const alpha = 0.88;
-      data[p] = Math.round(data[p] * (1 - alpha) + STUDIO_BG[0] * alpha);
-      data[p + 1] = Math.round(data[p + 1] * (1 - alpha) + STUDIO_BG[1] * alpha);
-      data[p + 2] = Math.round(data[p + 2] * (1 - alpha) + STUDIO_BG[2] * alpha);
-    } else if (dist[i] === 1) {
-      const alpha = 0.58;
-      data[p] = Math.round(data[p] * (1 - alpha) + STUDIO_BG[0] * alpha);
-      data[p + 1] = Math.round(data[p + 1] * (1 - alpha) + STUDIO_BG[1] * alpha);
-      data[p + 2] = Math.round(data[p + 2] * (1 - alpha) + STUDIO_BG[2] * alpha);
+    const r = data[p];
+    const g = data[p + 1];
+    const b = data[p + 2];
+
+    if (mask[i]) {
+      const x = i % width;
+      const y = (i - x) / width;
+      let touchesFg = false;
+      for (let dy = -1; dy <= 1 && !touchesFg; dy += 1) {
+        const ny = y + dy;
+        if (ny < 0 || ny >= height) continue;
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const nx = x + dx;
+          if (nx >= 0 && nx < width && !mask[ny * width + nx]) {
+            touchesFg = true;
+            break;
+          }
+        }
+      }
+
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      const shadowDepth = Math.max(0, bgLuma - luma);
+      const shadowWeight = smoothstep(3.0, 11.0, shadowDepth);
+      const scaledGrey = clamp(luma * targetScale, 0, STUDIO_BG[0]);
+      const neutralVal = Math.round(STUDIO_BG[0] * (1 - shadowWeight) + scaledGrey * shadowWeight);
+
+      // Keep 1px garment boundary anti-aliasing ultra-smooth without clipping
+      const alpha = touchesFg ? 0.68 : 1.0;
+      data[p] = Math.round(r * (1 - alpha) + neutralVal * alpha);
+      data[p + 1] = Math.round(g * (1 - alpha) + neutralVal * alpha);
+      data[p + 2] = Math.round(b * (1 - alpha) + neutralVal * alpha);
     } else {
-      // Foreground pixel right adjacent to backdrop: suppress warm beige fringe only
+      // Foreground pixel directly adjacent to backdrop: gently neutralize warm spill only
       const x = i % width;
       const y = (i - x) / width;
       let touchesBg = false;
@@ -309,19 +301,14 @@ function neutralizeStudioBackdrop(data, mask, width, height, channels, backdrop)
         }
       }
       if (touchesBg) {
-        const r = data[p];
-        const g = data[p + 1];
-        const b = data[p + 2];
-        const delta = Math.max(
-          Math.abs(r - backdrop[0]),
-          Math.abs(g - backdrop[1]),
-          Math.abs(b - backdrop[2]),
-        );
-        if (delta <= 18 && r - b >= 2) {
-          const alpha = clamp((18 - delta) / 18, 0, 0.45);
-          data[p] = Math.round(r * (1 - alpha) + STUDIO_BG[0] * alpha);
-          data[p + 1] = Math.round(g * (1 - alpha) + STUDIO_BG[1] * alpha);
-          data[p + 2] = Math.round(b * (1 - alpha) + STUDIO_BG[2] * alpha);
+        const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+        if (chroma <= 18 && r - b >= 2) {
+          const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          const neutralVal = clamp(Math.round(luma * targetScale), 0, STUDIO_BG[0]);
+          const alpha = clamp((18 - chroma) / 18, 0, 0.45);
+          data[p] = Math.round(r * (1 - alpha) + neutralVal * alpha);
+          data[p + 1] = Math.round(g * (1 - alpha) + neutralVal * alpha);
+          data[p + 2] = Math.round(b * (1 - alpha) + neutralVal * alpha);
         }
       }
     }
@@ -344,20 +331,17 @@ function applyHueGrade(data, mask, channels, { range, targetHue, satBoost }) {
 }
 
 /**
- * Luminance-preserving fabric tint. Strength is driven by the pixel's distance
- * from the flat studio backdrop and masked so the backdrop is never touched.
+ * Luminance-preserving fabric tint. Driven by the garment mask so the studio
+ * backdrop and floor shadow are never touched, while preserving dark/colored
+ * collar & cuff trims cleanly.
  */
-function applyTint(data, mask, channels, hex, strength, backdrop) {
+function applyTint(data, mask, channels, hex, strength) {
   const target = [
     parseInt(hex.slice(1, 3), 16),
     parseInt(hex.slice(3, 5), 16),
     parseInt(hex.slice(5, 7), 16),
   ];
   const targetLuma = 0.2126 * target[0] + 0.7152 * target[1] + 0.0722 * target[2];
-  const smoothstep = (edge0, edge1, value) => {
-    const t = clamp((value - edge0) / (edge1 - edge0), 0, 1);
-    return t * t * (3 - 2 * t);
-  };
 
   for (let i = 0; i < data.length / channels; i += 1) {
     if (mask[i]) continue;
@@ -365,29 +349,26 @@ function applyTint(data, mask, channels, hex, strength, backdrop) {
     const r = data[p];
     const g = data[p + 1];
     const b = data[p + 2];
-    const distance = Math.max(
-      Math.abs(r - backdrop[0]),
-      Math.abs(g - backdrop[1]),
-      Math.abs(b - backdrop[2]),
-    );
-    const weight = smoothstep(5, 14, distance) * strength;
-    if (weight <= 0.01) continue;
-
+    const chroma = Math.max(r, g, b) - Math.min(r, g, b);
     const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const fabricWeight =
+      (1 - smoothstep(14, 28, chroma)) * smoothstep(110, 155, luma) * strength;
+    if (fabricWeight <= 0.01) continue;
+
     const scale = luma / targetLuma;
     const pixel = [r, g, b];
     for (let c = 0; c < 3; c += 1) {
       const graded = clamp(target[c] * scale, 0, 255);
-      data[p + c] = Math.round(pixel[c] * (1 - weight) + graded * weight);
+      data[p + c] = Math.round(pixel[c] * (1 - fabricWeight) + graded * fabricWeight);
     }
   }
 }
 
 async function loadBase(base) {
   const { data, info } = await sharp(path.join(SRC, `${base}.jpg`))
-    .resize(WIDTH, HEIGHT, { fit: "cover", position: "centre" })
+    .resize(WIDTH, HEIGHT, { fit: "cover", position: "centre", kernel: sharp.kernel.lanczos3 })
     .removeAlpha()
-    .sharpen({ sigma: 0.6 })
+    .sharpen({ sigma: 0.7, m1: 0.9, m2: 1.6 })
     .raw()
     .toBuffer({ resolveWithObject: true });
   return { data, width: info.width, height: info.height, channels: info.channels };
@@ -403,7 +384,11 @@ function crestSize(shield) {
 async function crestLayers(slug, shield) {
   const size = crestSize(shield);
   const crest = await sharp(path.join(CRESTS, `${slug}.png`))
-    .resize(size, size, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .resize(size, size, {
+      fit: "contain",
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+      kernel: sharp.kernel.lanczos3,
+    })
     .png()
     .toBuffer();
 
@@ -418,12 +403,12 @@ async function crestLayers(slug, shield) {
     shadowRaw[p] = 8;
     shadowRaw[p + 1] = 9;
     shadowRaw[p + 2] = 12;
-    shadowRaw[p + 3] = Math.round(a * 0.55);
+    shadowRaw[p + 3] = Math.round(a * 0.52);
   }
   const shadow = await sharp(shadowRaw, {
     raw: { width: crestInfo.width, height: crestInfo.height, channels: 4 },
   })
-    .blur(2.4)
+    .blur(3.2)
     .png()
     .toBuffer();
 
@@ -433,7 +418,7 @@ async function crestLayers(slug, shield) {
 
   return {
     size,
-    shadowLayer: { input: shadow, left: left + 2, top: top + 3 },
+    shadowLayer: { input: shadow, left: left + Math.round(2 * scale), top: top + Math.round(3 * scale) },
     crestLayer: { input: crest, left, top },
   };
 }
@@ -450,7 +435,7 @@ async function main() {
     if (recipe.grade?.type === "hue") {
       applyHueGrade(base.data, mask, base.channels, recipe.grade);
     } else if (recipe.grade?.type === "tint") {
-      applyTint(base.data, mask, base.channels, recipe.grade.hex, recipe.grade.strength, backdrop);
+      applyTint(base.data, mask, base.channels, recipe.grade.hex, recipe.grade.strength);
     }
 
     neutralizeStudioBackdrop(base.data, mask, base.width, base.height, base.channels, backdrop);
@@ -468,7 +453,7 @@ async function main() {
     const destination = path.join(OUT, `${recipe.slug}.webp`);
     await sharp(graded)
       .composite([layers.shadowLayer, layers.crestLayer])
-      .webp({ quality: 88, effort: 6 })
+      .webp({ quality: 93, smartSubsample: false, effort: 6 })
       .toFile(destination);
 
     results.push({ slug: recipe.slug, base: recipe.base, crest: recipe.crest, crestPx: layers.size });

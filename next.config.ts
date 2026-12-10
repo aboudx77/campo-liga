@@ -36,6 +36,7 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
+    qualities: [75, 90, 95],
   },
   poweredByHeader: false,
   async headers() {

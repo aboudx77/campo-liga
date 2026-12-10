@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { getClub } from "@/lib/catalog/clubs";
 import { ClubCrest } from "@/components/club-crest";
 import { buttonStyles } from "@/components/ui/button";
+import { formatKurus } from "@/lib/business/pricing";
 import { cn } from "@/lib/utils/cn";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -29,47 +31,45 @@ type HeroKitShowcaseProps = {
     cta: string;
     switcherLabel: string;
     viewKit: string;
+    playerLabel: string;
   };
 };
 
 /**
- * Full-bleed dark editorial campaign billboard with interactive 4-club crest
- * switcher and high-contrast lockup anchored bottom-start.
+ * Full-bleed stadium-backdrop hero paired with a crisp architectural #F5F5F5
+ * studio jersey showcase frame and interactive 4-club crest switcher.
  */
 export function HeroKitShowcase({ locale, items, copy }: HeroKitShowcaseProps) {
   const [active, setActive] = useState(0);
   const current = items[active] ?? items[0];
   if (!current) return null;
 
+  const currentClub = getClub(current.clubSlug);
+
   return (
-    <section className="relative flex min-h-[72vh] w-full items-end overflow-hidden rounded-none bg-ink text-white lg:min-h-[82vh]">
-      <div className="pointer-events-none absolute inset-y-0 end-0 w-full [mask-image:radial-gradient(ellipse_75%_80%_at_50%_46%,black_55%,transparent_98%)] lg:w-[60%]">
-        {items.map((item, index) => (
-          <Image
-            key={item.productSlug}
-            src={item.campaignImage}
-            alt={index === active ? `${item.clubName} ${item.kitLabel}` : ""}
-            fill
-            priority={index === 0}
-            sizes="(max-width: 1024px) 100vw, 60vw"
-            aria-hidden={index === active ? undefined : true}
-            className={cn(
-              "object-contain object-top pt-4 transition-opacity duration-300 lg:object-center lg:pt-0 motion-reduce:transition-none",
-              index === active ? "opacity-100" : "opacity-0",
-            )}
-          />
-        ))}
-      </div>
+    <section className="relative overflow-hidden rounded-none bg-ink text-white">
+      <Image
+        src="/campaigns/hero-stadium.webp"
+        alt=""
+        fill
+        priority
+        quality={90}
+        sizes="100vw"
+        aria-hidden="true"
+        className="object-cover object-top"
+      />
 
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-transparent lg:via-ink/20"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/65 to-ink/45"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
-        <div className="max-w-xl">
+      <div className="relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-8 px-4 py-10 sm:px-6 lg:min-h-[78vh] lg:grid-cols-12 lg:gap-10 lg:px-10 lg:py-14">
+        <div className="lg:col-span-7">
           <h1 className="display-campaign text-white">{copy.title}</h1>
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-white/80">{copy.subtitle}</p>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+            {copy.subtitle}
+          </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link href={`/${locale}/shop`} className={buttonStyles({ variant: "onImage", size: "lg" })}>
@@ -77,7 +77,7 @@ export function HeroKitShowcase({ locale, items, copy }: HeroKitShowcaseProps) {
             </Link>
             <Link
               href={`/${locale}/product/${current.productSlug}`}
-              className="press-tactile inline-flex h-12 items-center justify-center rounded-full border border-white/35 bg-white/10 px-6 text-[15px] font-medium text-white hover:border-white hover:bg-white/20"
+              className="press-tactile inline-flex h-12 items-center justify-center rounded-full border border-white/40 bg-white/10 px-7 text-[15px] font-medium text-white backdrop-blur-sm hover:border-white hover:bg-white/20"
             >
               {copy.viewKit}
             </Link>
@@ -116,6 +116,54 @@ export function HeroKitShowcase({ locale, items, copy }: HeroKitShowcaseProps) {
               })}
             </div>
           </div>
+        </div>
+
+        <div className="flex justify-center lg:col-span-5 lg:justify-end">
+          <Link
+            href={`/${locale}/product/${current.productSlug}`}
+            className="group block w-full max-w-[430px] rounded-none bg-stage"
+          >
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-stage">
+              {items.map((item, index) => (
+                <Image
+                  key={item.productSlug}
+                  src={item.image}
+                  alt={index === active ? `${item.clubName} ${item.kitLabel}` : ""}
+                  fill
+                  quality={90}
+                  priority={index === 0}
+                  sizes="(max-width: 1024px) 100vw, 430px"
+                  aria-hidden={index === active ? undefined : true}
+                  className={cn(
+                    "object-cover transition-[opacity,transform] duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none motion-reduce:transition-none",
+                    index === active ? "opacity-100" : "opacity-0",
+                  )}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-hairline-soft bg-canvas px-5 py-4 text-ink transition-colors duration-150 group-hover:bg-stage">
+              <div className="flex min-w-0 items-center gap-3">
+                {currentClub ? <ClubCrest club={currentClub} size={32} decorative /> : null}
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-ink">{current.clubName}</p>
+                  <p className="truncate text-xs text-muted">{current.kitLabel}</p>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-3">
+                <div className="text-end">
+                  <p className="tabular text-sm font-semibold text-ink">
+                    {formatKurus(locale, current.fanPrice)}
+                  </p>
+                  <p className="tabular text-xs text-muted">
+                    {copy.playerLabel} {formatKurus(locale, current.playerPrice)}
+                  </p>
+                </div>
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-ink rtl:rotate-180" />
+              </div>
+            </div>
+          </Link>
         </div>
       </div>
     </section>
