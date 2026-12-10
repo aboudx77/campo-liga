@@ -1,5 +1,7 @@
 "use client";
 
+import "./globals.css";
+
 export default function GlobalError({
   error,
   reset,
@@ -9,51 +11,21 @@ export default function GlobalError({
 }) {
   return (
     <html lang="ar" dir="rtl">
-      <body
-        style={{
-          margin: 0,
-          minHeight: "100vh",
-          display: "grid",
-          placeItems: "center",
-          background: "#F7F6F2",
-          color: "#111318",
-          fontFamily: "'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif",
-          padding: "24px",
-        }}
-      >
-        <main style={{ maxWidth: 560 }}>
-          <p
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: 11,
-              letterSpacing: "0.2em",
-              color: "#B9231B",
-              margin: 0,
-            }}
-          >
+      <body className="m-0 grid min-h-screen place-items-center bg-canvas p-6 text-ink">
+        <main className="max-w-xl">
+          <p className="m-0 font-mono text-[11px] tracking-[0.2em] text-accent">
             CAMPO LIGA · 500
           </p>
-          <h1 style={{ fontSize: 36, lineHeight: 1.15, margin: "16px 0 0" }}>
+          <h1 className="mt-4 text-4xl font-bold leading-tight">
             حدث خطأ غير متوقع
           </h1>
-          <p style={{ color: "#5B616E", lineHeight: 1.9, marginTop: 12 }}>
+          <p className="mt-3 leading-8 text-muted">
             Bir hata oluştu. حدّث الصفحة للمحاولة مرة أخرى.
           </p>
           <button
             type="button"
             onClick={reset}
-            style={{
-              marginTop: 24,
-              height: 44,
-              padding: "0 24px",
-              borderRadius: 999,
-              border: 0,
-              background: "#B9231B",
-              color: "#fff",
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
+            className="mt-6 h-11 cursor-pointer rounded-full border-0 bg-accent px-6 text-sm font-bold text-white"
           >
             إعادة المحاولة / Tekrar dene
           </button>

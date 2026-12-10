@@ -113,7 +113,7 @@ export default async function HomePage({ params }: HomePageProps) {
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 46vw"
-                className="object-contain p-10 drop-shadow-[0_30px_45px_rgba(17,19,24,0.18)]"
+                className="object-contain p-10 drop-shadow-md"
               />
               <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-4 rounded-2xl border border-white/70 bg-surface/85 px-5 py-4 backdrop-blur">
                 <div>
@@ -129,13 +129,13 @@ export default async function HomePage({ params }: HomePageProps) {
               </div>
             </div>
 
-            <div className="absolute -bottom-6 start-4 hidden w-40 rotate-[-4deg] overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-card sm:block">
+            <div className="absolute end-5 top-5 hidden w-28 rotate-[4deg] overflow-hidden rounded-2xl border border-line bg-surface p-2 shadow-card sm:block">
               <Image
                 src={HERO_SECONDARY}
                 alt=""
-                width={160}
-                height={180}
-                className="h-32 w-full object-contain"
+                width={128}
+                height={144}
+                className="h-24 w-full object-contain"
               />
             </div>
           </div>
@@ -183,8 +183,10 @@ export default async function HomePage({ params }: HomePageProps) {
               >
                 <span
                   aria-hidden="true"
-                  className="grid size-11 place-items-center rounded-xl font-mono text-[11px] font-bold tracking-wider text-white"
-                  style={{ backgroundColor: club.primaryHex, color: club.slug === "villarreal" ? "#111318" : "#fff" }}
+                  className={`grid size-11 place-items-center rounded-xl font-mono text-[11px] font-bold tracking-wider ${
+                    club.slug === "villarreal" ? "text-ink" : "text-white"
+                  }`}
+                  style={{ backgroundColor: club.primaryHex }}
                 >
                   {club.shortCode}
                 </span>

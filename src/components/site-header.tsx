@@ -86,7 +86,7 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
           <p className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-white/60 sm:block">
             {dictionary.common.showcaseNotice}
           </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/70">
+          <p className="hidden shrink-0 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.16em] text-white/70 sm:block">
             {locale === "ar" ? "إسطنبول" : "İstanbul"} · 2026/27
           </p>
         </div>
