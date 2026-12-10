@@ -21,8 +21,7 @@ export default async function CartPage({ params }: CartPageProps) {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
-      <p className="eyebrow">CAMPO LIGA</p>
-      <h1 className="mt-3 text-h1 font-bold tracking-tight text-ink">{dictionary.cart.title}</h1>
+      <h1 className="text-h1 font-bold text-ink">{dictionary.cart.title}</h1>
       <p className="mt-3 max-w-xl text-sm leading-7 text-muted">{dictionary.cart.demoNotice}</p>
       <div className="mt-10">
         <CartPageView locale={locale} />

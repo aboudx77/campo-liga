@@ -5,7 +5,7 @@ import type { CheckoutSession, PaymentProvider } from "./provider";
 
 const SHIPPING_LABELS = {
   free: { ar: "شحن مجاني", tr: "Ücretsiz kargo" },
-  flat: { ar: "شحن قياسي — 60 ₺", tr: "Standart kargo — 60 ₺" },
+  flat: { ar: "شحن قياسي 60 ₺", tr: "Standart kargo 60 ₺" },
 } as const;
 
 /**

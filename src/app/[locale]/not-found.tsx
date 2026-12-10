@@ -21,15 +21,14 @@ export default function LocaleNotFound() {
     <div className="mx-auto flex min-h-[70vh] w-full max-w-7xl items-center px-5 py-16 sm:px-8">
       <div className="grid w-full items-center gap-12 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div>
-          <p className="eyebrow">CAMPO LIGA · 404</p>
           <p
             aria-hidden="true"
-            className="mt-4 font-mono text-[clamp(5rem,18vw,12rem)] font-semibold leading-none tracking-tighter text-line"
+            className="font-mono text-[clamp(5rem,18vw,12rem)] font-semibold leading-none text-line"
           >
             404
           </p>
           <h1 className="mt-2 text-h1 font-bold text-ink">
-            {isArabic ? "ضاعت الكرة خارج الملعب." : "Top saha dışına çıktı."}
+            {isArabic ? "ضاعت الكرة خارج الملعب" : "Top saha dışına çıktı"}
           </h1>
           <p className="mt-4 max-w-lg text-[15px] leading-8 text-muted">
             {dictionary.errors.notFoundBody}
@@ -51,7 +50,7 @@ export default function LocaleNotFound() {
         </div>
 
         <div className="stage-spotlight relative overflow-hidden rounded-2xl border border-line p-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
+          <p className="text-xs font-semibold text-ink">
             {isArabic ? "اقتراحات للعودة" : "Dönüş için öneriler"}
           </p>
           <div className="mt-6 space-y-3">
@@ -74,7 +73,7 @@ export default function LocaleNotFound() {
               </a>
             ))}
           </div>
-          <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+          <p className="mt-8 text-xs leading-6 text-muted">
             {dictionary.common.showcaseNotice}
           </p>
         </div>

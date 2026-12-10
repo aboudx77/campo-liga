@@ -39,7 +39,7 @@ export async function generateMetadata({
   return {
     metadataBase: new URL(getSiteUrl()),
     title: {
-      default: `${dictionary.brand.name} — ${dictionary.brand.latin}`,
+      default: `${dictionary.brand.name} | ${dictionary.brand.latin}`,
       template: `%s | ${dictionary.brand.latin}`,
     },
     description: dictionary.brand.tagline,
@@ -50,7 +50,7 @@ export async function generateMetadata({
       apple: [{ url: "/brand/apple-icon.png", sizes: "180x180", type: "image/png" }],
     },
     openGraph: {
-      title: `${dictionary.brand.name} — ${dictionary.brand.latin}`,
+      title: `${dictionary.brand.name} | ${dictionary.brand.latin}`,
       description: dictionary.brand.description,
       type: "website",
       locale: locale === "ar" ? "ar_TR" : "tr_TR",
@@ -60,13 +60,13 @@ export async function generateMetadata({
           url: "/brand/og-image.png",
           width: 1200,
           height: 630,
-          alt: `${dictionary.brand.latin} — ${dictionary.brand.tagline}`,
+          alt: `${dictionary.brand.latin} | ${dictionary.brand.tagline}`,
         },
       ],
     },
     twitter: {
       card: "summary_large_image",
-      title: `${dictionary.brand.name} — ${dictionary.brand.latin}`,
+      title: `${dictionary.brand.name} | ${dictionary.brand.latin}`,
       description: dictionary.brand.tagline,
       images: ["/brand/og-image.png"],
     },

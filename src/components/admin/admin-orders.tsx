@@ -241,7 +241,7 @@ export function AdminOrders({ locale, orders }: { locale: Locale; orders: AdminO
                         onChange={(event) => setStage(event.target.value)}
                         required
                       >
-                        <option value="">—</option>
+                        <option value="">{dictionary.admin.stage}</option>
                         {TRACKING_STAGES.slice(
                           currentStage ? TRACKING_STAGES.indexOf(currentStage) + 1 : 0,
                         ).map((value) => (

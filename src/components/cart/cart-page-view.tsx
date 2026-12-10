@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
+import { ShoppingBag, Trash2 } from "lucide-react";
 import { JerseyImage } from "@/components/jersey-image";
 import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -30,7 +30,6 @@ export function CartPageView({ locale }: { locale: Locale }) {
   );
   const remaining = getFreeShippingRemainingKurus(totals.subtotalKurus);
   const progress = getFreeShippingProgress(totals.subtotalKurus);
-  const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
 
   if (!hydrated) {
     return (
@@ -54,7 +53,6 @@ export function CartPageView({ locale }: { locale: Locale }) {
         action={
           <Link href={`/${locale}/shop`} className={buttonStyles({ size: "md" })}>
             {dictionary.cart.continueShopping}
-            <Arrow aria-hidden="true" className="size-4" />
           </Link>
         }
       />
@@ -160,7 +158,6 @@ export function CartPageView({ locale }: { locale: Locale }) {
 
           <Link href={`/${locale}/checkout`} className={buttonStyles({ size: "lg", className: "mt-5 w-full" })}>
             {dictionary.cart.checkout}
-            <Arrow aria-hidden="true" className="size-4" />
           </Link>
           <Link
             href={`/${locale}/shop`}

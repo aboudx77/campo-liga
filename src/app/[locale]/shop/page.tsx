@@ -34,8 +34,7 @@ export default async function ShopPage({ params }: ShopPageProps) {
     <div>
       <section className="border-b border-line bg-stage/50">
         <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
-          <p className="eyebrow">CAMPO LIGA · 2026/27</p>
-          <h1 className="mt-3 text-h1 font-bold tracking-tight text-ink">{dictionary.shop.title}</h1>
+          <h1 className="text-h1 font-bold text-ink">{dictionary.shop.title}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">{dictionary.shop.subtitle}</p>
         </div>
       </section>

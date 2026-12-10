@@ -23,6 +23,8 @@ export interface Club {
   city: LocalizedText;
   primaryHex: string;
   secondaryHex: string;
+  /** Local path to the authentic full-color club crest (transparent PNG). */
+  crest: string;
   tier: ClubTier;
 }
 

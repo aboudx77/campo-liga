@@ -30,8 +30,7 @@ export default function LocaleError({
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-7xl items-center px-5 py-16 sm:px-8">
       <div className="max-w-2xl">
-        <p className="eyebrow">CAMPO LIGA · 500</p>
-        <div className="mt-6 flex size-14 items-center justify-center rounded-full bg-accent-soft text-accent">
+        <div className="flex size-14 items-center justify-center rounded-full bg-accent-soft text-accent">
           <AlertTriangle aria-hidden="true" className="size-6" />
         </div>
         <h1 className="mt-6 text-h1 font-bold text-ink">{dictionary.errors.serverErrorTitle}</h1>
@@ -51,8 +50,8 @@ export default function LocaleError({
           </a>
         </div>
         {error.digest ? (
-          <p className="mt-8 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-            DIGEST · {error.digest}
+          <p className="mt-8 font-mono text-xs text-muted">
+            {error.digest}
           </p>
         ) : null}
       </div>

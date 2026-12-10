@@ -55,8 +55,7 @@ export default async function CheckoutSuccessPage({ params, searchParams }: Succ
 
       <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="eyebrow">CAMPO LIGA · {dictionary.checkout.orderSummary}</p>
-          <h1 className="mt-3 flex items-center gap-3 text-h1 font-bold tracking-tight text-ink">
+          <h1 className="flex items-center gap-3 text-h1 font-bold text-ink">
             <CheckCircle2 aria-hidden="true" className="size-9 text-success" />
             {dictionary.checkout.successTitle}
           </h1>
@@ -77,7 +76,7 @@ export default async function CheckoutSuccessPage({ params, searchParams }: Succ
         <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
           <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl bg-ink p-5 text-white">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
+              <p className="text-xs font-medium text-white/60">
                 {dictionary.checkout.trackingCode}
               </p>
               <p className="tracking-code mt-2 text-2xl font-semibold">{order.trackingCode}</p>
@@ -90,13 +89,13 @@ export default async function CheckoutSuccessPage({ params, searchParams }: Succ
 
           <dl className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              <dt className="text-xs font-medium text-muted">
                 {dictionary.checkout.orderNumber}
               </dt>
-              <dd className="mt-1 text-sm font-semibold tabular text-ink">#{order.orderNumber}</dd>
+              <dd className="mt-1 text-sm font-semibold tabular-nums text-ink">#{order.orderNumber}</dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              <dt className="text-xs font-medium text-muted">
                 {dictionary.track.placedAt}
               </dt>
               <dd className="mt-1 text-sm font-semibold text-ink">
@@ -104,15 +103,15 @@ export default async function CheckoutSuccessPage({ params, searchParams }: Succ
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              <dt className="text-xs font-medium text-muted">
                 {dictionary.checkout.total}
               </dt>
-              <dd className="mt-1 text-sm font-semibold tabular text-ink">
+              <dd className="mt-1 text-sm font-semibold tabular-nums text-ink">
                 {formatKurus(locale, order.totalKurus)}
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              <dt className="text-xs font-medium text-muted">
                 {dictionary.checkout.shipping}
               </dt>
               <dd className="mt-1 text-sm font-semibold text-ink">

@@ -8,7 +8,6 @@ import {
   ClipboardList,
   Lock,
   Package,
-  ShieldCheck,
   Truck,
 } from "lucide-react";
 import { AdminInventory, type AdminStockRow } from "@/components/admin/admin-inventory";
@@ -158,11 +157,7 @@ export default async function AdminPage({ params }: AdminPageProps) {
     <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow flex items-center gap-2">
-            <ShieldCheck aria-hidden="true" className="size-3.5" />
-            CAMPO LIGA · {dictionary.admin.title}
-          </p>
-          <h1 className="mt-3 text-h1 font-bold tracking-tight text-ink">{dictionary.admin.title}</h1>
+          <h1 className="text-h1 font-bold text-ink">{dictionary.admin.title}</h1>
           <p className="mt-2 max-w-xl text-sm leading-7 text-muted">{dictionary.admin.subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -178,7 +173,7 @@ export default async function AdminPage({ params }: AdminPageProps) {
         {kpis.map((kpi) => (
           <div key={kpi.label} className="rounded-2xl border border-line bg-surface p-5">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted">{kpi.label}</p>
+              <p className="text-xs font-medium text-muted">{kpi.label}</p>
               <kpi.icon aria-hidden="true" className={`size-4 ${kpi.tone}`} />
             </div>
             <p className="mt-3 text-2xl font-bold tabular tracking-tight text-ink">{kpi.value}</p>
@@ -216,7 +211,7 @@ export default async function AdminPage({ params }: AdminPageProps) {
       <section id="products" aria-labelledby="admin-products-title" className="mt-14">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 id="admin-products-title" className="text-h3 font-bold tracking-tight text-ink">
+            <h2 id="admin-products-title" className="text-h3 font-bold text-ink">
               {dictionary.admin.productsTitle}
             </h2>
             <p className="mt-1 text-xs leading-6 text-muted">{dictionary.admin.productsSubtitle}</p>

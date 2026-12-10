@@ -33,10 +33,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 const COPY = {
   ar: {
-    eyebrow: "مرجع داخلي · CAMPO LIGA",
     title: "نظام التصميم",
     intro:
-      "توكنز 60/30/10، سلّم الخطوط، ومكوّنات المتجر. صفحة مرجعية للمعرض فقط — كل عنصر هنا مستخدم فعلياً في الواجهة.",
+      "توكنز 60/30/10، سلّم الخطوط، ومكوّنات المتجر. صفحة مرجعية للمعرض فقط، وكل عنصر هنا مستخدم فعلياً في الواجهة.",
     paletteTitle: "لوحة برنابيو التحريرية",
     paletteBody:
       "الكانفس الفاتح يحمل 60% من المساحة، الحبر الداكن 30%، والأحمر لعلامات العلامة فقط. لون الأزرار التفاعلي أغمق قليلاً من أحمر العلامة ليحقق تباين AA.",
@@ -51,8 +50,8 @@ const COPY = {
     shippingTitle: "قاعدة الشحن",
     trackingTitle: "مراحل التتبع",
     samples: {
-      display: "ارتدِ الليغا.",
-      body: "أطقم أندية الدوري الإسباني بنسختي المشجعين واللاعبين — رجالي، نسائي، وأطفال.",
+      display: "ارتدِ الليغا",
+      body: "أطقم أندية الدوري الإسباني بنسختي المشجعين واللاعبين، للرجال والنساء والأطفال.",
       mono: "CL-2026-4821",
     },
     labels: {
@@ -86,20 +85,16 @@ const COPY = {
       emptyBody: "ابدأ باختيار طقمك المفضل من المتجر.",
       emptyAction: "تسوّق الأطقم",
       progress: "أضف {amount} للحصول على شحن مجاني",
-      unlocked: "حصلت على شحن مجاني",
+      unlocked: "طلبك مؤهل للشحن المجاني",
       subtotal: "مجموع {amount}",
       shipping: "الشحن: {amount}",
       free: "مجاني",
-      notFoundTitle: "404 — خارج الملعب",
-      notFoundBody: "الرابط الذي فتحته غير صحيح أو أن الصفحة انتقلت.",
-      backHome: "العودة للرئيسية",
     },
   },
   tr: {
-    eyebrow: "İç referans · CAMPO LIGA",
     title: "Tasarım Sistemi",
     intro:
-      "60/30/10 token'ları, tipografi ölçeği ve mağaza bileşenleri. Yalnızca portfolyo referansı — buradaki her öğe arayüzde gerçekten kullanılır.",
+      "60/30/10 token'ları, tipografi ölçeği ve mağaza bileşenleri. Yalnızca portfolyo referansıdır ve buradaki her öğe arayüzde gerçekten kullanılır.",
     paletteTitle: "Bernabéu Editoryal Paleti",
     paletteBody:
       "Açık kanvas alanın %60'ını, koyu mürekkep %30'unu taşır; kırmızı yalnızca marka anlarına ayrılır. Etkileşim vurgusu, AA kontrastı için marka kırmızısından biraz daha koyudur.",
@@ -114,8 +109,8 @@ const COPY = {
     shippingTitle: "Kargo Kuralı",
     trackingTitle: "Takip Aşamaları",
     samples: {
-      display: "Ligayı giy.",
-      body: "LaLiga kulüplerinin taraftar ve oyuncu formaları — erkek, kadın ve çocuk.",
+      display: "Ligayı giy",
+      body: "LaLiga kulüplerinin taraftar ve oyuncu formaları: erkek, kadın ve çocuk.",
       mono: "CL-2026-4821",
     },
     labels: {
@@ -149,24 +144,21 @@ const COPY = {
       emptyBody: "Mağazadan favori formanı seçerek başla.",
       emptyAction: "Formaları keşfet",
       progress: "Ücretsiz kargo için {amount} daha ekle",
-      unlocked: "Ücretsiz kargo kazandın",
+      unlocked: "Siparişin ücretsiz kargo kapsamında",
       subtotal: "Toplam {amount}",
       shipping: "Kargo: {amount}",
       free: "Ücretsiz",
-      notFoundTitle: "404 — saha dışı",
-      notFoundBody: "Açtığın bağlantı yanlış veya sayfa taşınmış olabilir.",
-      backHome: "Ana sayfaya dön",
     },
   },
 } as const;
 
 const COLORS = [
-  { name: "Canvas · 60%", hex: "#F7F6F2", className: "bg-canvas" },
-  { name: "Ink · 30%", hex: "#111318", className: "bg-ink text-white" },
-  { name: "Brand · 10%", hex: "#E62E25", className: "bg-brand text-white" },
-  { name: "Action · AA", hex: "#B9231B", className: "bg-accent text-white" },
+  { name: "Canvas (60%)", hex: "#F7F6F2", className: "bg-canvas" },
+  { name: "Ink (30%)", hex: "#111318", className: "bg-ink text-white" },
+  { name: "Brand (10%)", hex: "#E62E25", className: "bg-brand text-white" },
+  { name: "Action (AA)", hex: "#B9231B", className: "bg-accent text-white" },
   { name: "Surface", hex: "#FFFFFF", className: "bg-surface" },
-  { name: "Stage", hex: "#EFEDE6", className: "bg-stage" },
+  { name: "Stage", hex: "#F0ECE4", className: "bg-stage" },
   { name: "Muted", hex: "#5B616E", className: "bg-muted text-white" },
   { name: "Line", hex: "#E4E1D8", className: "bg-line" },
   { name: "Success", hex: "#15803D", className: "bg-success text-white" },
@@ -194,12 +186,11 @@ export default async function DesignSystemPage({ params }: PageProps) {
 
   return (
     <div className="pb-section">
-      <section className="hairline-grid border-b border-line">
+      <section className="border-b border-line bg-stage/50">
         <div className="mx-auto w-full max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
-          <p className="eyebrow">{copy.eyebrow}</p>
-          <h1 className="mt-4 text-display font-bold text-ink">{copy.title}</h1>
+          <h1 className="text-display font-bold text-ink">{copy.title}</h1>
           <p className="mt-5 max-w-2xl text-[15px] leading-8 text-muted">{copy.intro}</p>
-          <p className="mt-6 inline-flex rounded-full border border-line bg-surface px-4 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+          <p className="mt-6 inline-flex rounded-full border border-line bg-surface px-4 py-2 text-xs font-medium text-muted">
             {dictionary.designSystem.demoOnly}
           </p>
         </div>
@@ -207,11 +198,7 @@ export default async function DesignSystemPage({ params }: PageProps) {
 
       <div className="mx-auto w-full max-w-7xl space-y-20 px-5 pt-16 sm:px-8">
         <section aria-labelledby="palette-title">
-          <SectionHeading
-            eyebrow={dictionary.designSystem.colors}
-            title={copy.paletteTitle}
-            description={copy.paletteBody}
-          />
+          <SectionHeading title={copy.paletteTitle} description={copy.paletteBody} />
           <div id="palette-title" className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {COLORS.map((color) => (
               <div key={color.hex} className="overflow-hidden rounded-2xl border border-line bg-surface">
@@ -225,50 +212,42 @@ export default async function DesignSystemPage({ params }: PageProps) {
         </section>
 
         <section aria-labelledby="type-title">
-          <SectionHeading
-            eyebrow={dictionary.designSystem.typography}
-            title={copy.typographyTitle}
-            description={copy.typographyBody}
-          />
+          <SectionHeading title={copy.typographyTitle} description={copy.typographyBody} />
           <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
             <div className="card-surface space-y-8 p-6 sm:p-10">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Display / 84</p>
+                <p className="text-xs font-medium text-muted">Display / 84</p>
                 <p className="mt-2 text-display font-bold text-ink">{copy.samples.display}</p>
               </div>
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">H2 / 40</p>
+                <p className="text-xs font-medium text-muted">H2 / 40</p>
                 <p className="mt-2 text-h2 font-bold text-ink">{copy.samples.display}</p>
               </div>
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Body / 15</p>
+                <p className="text-xs font-medium text-muted">Body / 15</p>
                 <p className="mt-2 max-w-xl text-[15px] leading-8 text-muted">{copy.samples.body}</p>
               </div>
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Mono / 14</p>
+                <p className="text-xs font-medium text-muted">Mono / 14</p>
                 <p className="mt-2 tracking-code text-base font-medium text-ink">{copy.samples.mono}</p>
               </div>
             </div>
             <div className="rounded-2xl bg-ink p-6 text-white sm:p-8">
-              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-white/50">Latin / Arabic</p>
-              <p className="mt-4 text-3xl font-semibold tracking-tight">Wear the league.</p>
-              <p className="mt-2 text-3xl font-semibold tracking-tight" dir="rtl">
-                ارتدِ الليغا.
+              <p className="text-xs font-medium text-white/60">Latin / Arabic</p>
+              <p className="mt-4 text-3xl font-semibold">Wear the league</p>
+              <p className="mt-2 text-3xl font-semibold" dir="rtl">
+                ارتدِ الليغا
               </p>
               <p className="mt-6 text-sm leading-7 text-white/65">
-                Plus Jakarta Sans · IBM Plex Sans Arabic
+                Plus Jakarta Sans / IBM Plex Sans Arabic
               </p>
-              <p className="mt-1 tracking-code text-xs text-white/45">JetBrains Mono · CL-2026-4821</p>
+              <p className="mt-1 tracking-code text-xs text-white/45">JetBrains Mono / CL-2026-4821</p>
             </div>
           </div>
         </section>
 
         <section aria-labelledby="components-title">
-          <SectionHeading
-            eyebrow={dictionary.designSystem.components}
-            title={copy.componentsTitle}
-            description={copy.paletteBody}
-          />
+          <SectionHeading title={copy.componentsTitle} description={copy.paletteBody} />
 
           <div className="mt-8 grid gap-6 lg:grid-cols-2">
             <div className="card-surface p-6 sm:p-8">
@@ -299,14 +278,12 @@ export default async function DesignSystemPage({ params }: PageProps) {
                 <Badge variant="outline">{copy.labels.outline}</Badge>
               </div>
               <div className="mt-8 rounded-xl bg-stage p-5">
-                <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">
-                  {dictionary.designSystem.shippingRule}
+                <p className="text-xs font-semibold text-ink">{dictionary.designSystem.shippingRule}</p>
+                <p className="mt-2 text-sm font-medium tabular-nums text-ink">
+                  {formatKurus(normalized, FREE_SHIPPING_THRESHOLD_KURUS)} = {copy.labels.free}
                 </p>
-                <p className="mt-2 text-sm font-medium text-ink">
-                  {formatKurus(normalized, FREE_SHIPPING_THRESHOLD_KURUS)} → {copy.labels.free}
-                </p>
-                <p className="mt-1 text-sm text-muted">
-                  &lt; {formatKurus(normalized, FREE_SHIPPING_THRESHOLD_KURUS)} →{" "}
+                <p className="mt-1 text-sm tabular-nums text-muted">
+                  &lt; {formatKurus(normalized, FREE_SHIPPING_THRESHOLD_KURUS)} ={" "}
                   {formatKurus(normalized, FLAT_SHIPPING_KURUS)}
                 </p>
               </div>
@@ -361,21 +338,17 @@ export default async function DesignSystemPage({ params }: PageProps) {
         </section>
 
         <section aria-labelledby="shipping-title">
-          <SectionHeading
-            eyebrow={dictionary.designSystem.shippingRule}
-            title={copy.shippingTitle}
-            description={copy.paletteBody}
-          />
+          <SectionHeading title={copy.shippingTitle} description={copy.paletteBody} />
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SAMPLE_SUBTOTALS.map((subtotal) => {
               const shipping = getShippingKurus(subtotal);
               const remaining = getFreeShippingRemainingKurus(subtotal);
               return (
                 <div key={subtotal} className="card-surface p-5">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+                  <p className="text-xs font-medium text-muted">
                     {copy.labels.subtotal.replace("{amount}", formatKurus(normalized, subtotal))}
                   </p>
-                  <p className="mt-2 text-xl font-semibold text-ink">
+                  <p className="mt-2 text-xl font-semibold tabular-nums text-ink">
                     {copy.labels.shipping.replace(
                       "{amount}",
                       shipping === 0 ? copy.labels.free : formatKurus(normalized, shipping),
@@ -398,11 +371,7 @@ export default async function DesignSystemPage({ params }: PageProps) {
         </section>
 
         <section aria-labelledby="tracking-title">
-          <SectionHeading
-            eyebrow={dictionary.designSystem.trackingCode}
-            title={copy.trackingTitle}
-            description={dictionary.track.subtitle}
-          />
+          <SectionHeading title={copy.trackingTitle} description={dictionary.track.subtitle} />
           <div className="card-surface mt-8 p-6 sm:p-10">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <p className="tracking-code text-2xl font-semibold text-ink">CL-2026-4821</p>
@@ -414,7 +383,7 @@ export default async function DesignSystemPage({ params }: PageProps) {
                 return (
                   <li key={stage} className="relative rounded-xl border border-line p-4">
                     <span
-                      className={`font-mono text-xs ${isCurrent ? "text-accent" : "text-muted"}`}
+                      className={`text-xs font-semibold tabular-nums ${isCurrent ? "text-accent" : "text-muted"}`}
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>

@@ -59,11 +59,10 @@ export default async function AccountPage({ params }: AccountPageProps) {
     <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">CAMPO LIGA · {dictionary.account.title}</p>
-          <h1 className="mt-3 text-h1 font-bold tracking-tight text-ink">
-            {dictionary.account.welcomeBack.replace("{name}", user.fullName.split(" ")[0] ?? user.fullName)}
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-7 text-muted">{dictionary.account.subtitle}</p>
+          <h1 className="text-h1 font-bold text-ink">{dictionary.account.title}</h1>
+          <p className="mt-2 max-w-xl text-sm leading-7 text-muted">
+            {user.fullName} · {dictionary.account.subtitle}
+          </p>
         </div>
         <SignOutButton locale={locale} />
       </div>
@@ -137,7 +136,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
 
         <section>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-semibold tracking-tight text-ink">{dictionary.account.orders}</h2>
+            <h2 className="text-lg font-semibold text-ink">{dictionary.account.orders}</h2>
             <Link href={`/${locale}/shop`} className={buttonStyles({ variant: "ghost", size: "sm" })}>
               <ShoppingBag aria-hidden="true" className="size-4" />
               {dictionary.cart.continueShopping}
@@ -162,7 +161,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
                 <li key={order.id} className="rounded-2xl border border-line bg-surface">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
                     <div>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                      <p className="text-xs font-medium text-muted">
                         {dictionary.account.orderNumber} #{order.orderNumber}
                       </p>
                       <p className="mt-1 text-xs text-muted">{formatDate(locale, order.placedAt)}</p>

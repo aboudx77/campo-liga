@@ -16,8 +16,8 @@ type JerseyImageProps = {
 };
 
 /**
- * Studio jersey image with a deterministic inline SVG fallback in the club's
- * primary color and short code. The fallback never leaves a broken image.
+ * Studio jersey image framed seamlessly against the warm stage surface with a
+ * 1px neutral inset outline and deterministic SVG fallback on error.
  */
 export function JerseyImage({
   src,
@@ -35,7 +35,7 @@ export function JerseyImage({
   return (
     <div
       className={cn(
-        "relative aspect-[9/10] w-full overflow-hidden rounded-xl bg-stage/60",
+        "studio-frame relative aspect-[4/5] w-full overflow-hidden rounded-2xl",
         className,
       )}
     >
@@ -49,7 +49,10 @@ export function JerseyImage({
           priority={priority}
           sizes={sizes}
           onError={() => setFailedSrc(src)}
-          className={cn("object-contain p-3 transition-transform duration-300 ease-out", imageClassName)}
+          className={cn(
+            "object-cover transition-transform duration-300 ease-out motion-reduce:transition-none",
+            imageClassName,
+          )}
         />
       )}
     </div>
@@ -63,23 +66,23 @@ function JerseyFallback({ clubSlug, alt }: { clubSlug: string; alt: string }) {
 
   return (
     <svg
-      viewBox="0 0 300 340"
+      viewBox="0 0 300 375"
       role="img"
       aria-label={alt}
       className="h-full w-full"
       preserveAspectRatio="xMidYMid meet"
     >
-      <rect width="300" height="340" fill="#EFEDE6" />
-      <ellipse cx="150" cy="312" rx="82" ry="9" fill="#111318" opacity="0.08" />
+      <rect width="300" height="375" fill="#EFEDE6" />
+      <ellipse cx="150" cy="340" rx="82" ry="9" fill="#111318" opacity="0.08" />
       <path
-        d="M128 44c4 14 17 22 22 22s18-8 22-22l25 6 31 10 36 56-30 18-25-27v170c-19 9-79 9-98 0V107l-25 27-30-18 36-56 31-10Z"
+        d="M128 54c4 14 17 22 22 22s18-8 22-22l25 6 31 10 36 56-30 18-25-27v170c-19 9-79 9-98 0V117l-25 27-30-18 36-56 31-10Z"
         fill={primary}
         stroke="#111318"
         strokeOpacity="0.12"
         strokeWidth="2"
       />
       <path
-        d="M128 44c4 14 17 22 22 22s18-8 22-22"
+        d="M128 54c4 14 17 22 22 22s18-8 22-22"
         fill="none"
         stroke="#FFFFFF"
         strokeOpacity="0.85"
@@ -87,7 +90,7 @@ function JerseyFallback({ clubSlug, alt }: { clubSlug: string; alt: string }) {
       />
       <text
         x="150"
-        y="188"
+        y="198"
         textAnchor="middle"
         fontFamily="Arial, sans-serif"
         fontSize="30"
@@ -98,7 +101,7 @@ function JerseyFallback({ clubSlug, alt }: { clubSlug: string; alt: string }) {
       </text>
       <text
         x="150"
-        y="216"
+        y="226"
         textAnchor="middle"
         fontFamily="Arial, sans-serif"
         fontSize="10"

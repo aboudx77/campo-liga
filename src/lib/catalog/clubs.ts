@@ -13,6 +13,7 @@ export const CLUBS: Club[] = [
     city: { ar: "مدريد", tr: "Madrid" },
     primaryHex: "#FEBE10",
     secondaryHex: "#FFFFFF",
+    crest: "/clubs/real-madrid.png",
     tier: 1,
   },
   {
@@ -22,6 +23,7 @@ export const CLUBS: Club[] = [
     city: { ar: "برشلونة", tr: "Barcelona" },
     primaryHex: "#004D98",
     secondaryHex: "#A50044",
+    crest: "/clubs/barcelona.png",
     tier: 1,
   },
   {
@@ -31,6 +33,7 @@ export const CLUBS: Club[] = [
     city: { ar: "مدريد", tr: "Madrid" },
     primaryHex: "#CB3524",
     secondaryHex: "#1B2A4A",
+    crest: "/clubs/atletico-madrid.png",
     tier: 2,
   },
   {
@@ -40,6 +43,7 @@ export const CLUBS: Club[] = [
     city: { ar: "إشبيلية", tr: "Sevilla" },
     primaryHex: "#D81920",
     secondaryHex: "#FFFFFF",
+    crest: "/clubs/sevilla.png",
     tier: 2,
   },
   {
@@ -49,6 +53,7 @@ export const CLUBS: Club[] = [
     city: { ar: "إشبيلية", tr: "Sevilla" },
     primaryHex: "#00954C",
     secondaryHex: "#F5F2E8",
+    crest: "/clubs/real-betis.png",
     tier: 2,
   },
   {
@@ -58,6 +63,7 @@ export const CLUBS: Club[] = [
     city: { ar: "فالنسيا", tr: "Valencia" },
     primaryHex: "#F18E00",
     secondaryHex: "#111318",
+    crest: "/clubs/valencia.png",
     tier: 2,
   },
   {
@@ -67,6 +73,7 @@ export const CLUBS: Club[] = [
     city: { ar: "فياريال", tr: "Villarreal" },
     primaryHex: "#FFE667",
     secondaryHex: "#005187",
+    crest: "/clubs/villarreal.png",
     tier: 3,
   },
   {
@@ -76,6 +83,7 @@ export const CLUBS: Club[] = [
     city: { ar: "بلباو", tr: "Bilbao" },
     primaryHex: "#EE2523",
     secondaryHex: "#FFFFFF",
+    crest: "/clubs/athletic-club.png",
     tier: 3,
   },
   {
@@ -85,6 +93,7 @@ export const CLUBS: Club[] = [
     city: { ar: "سان سيباستيان", tr: "San Sebastián" },
     primaryHex: "#0067B1",
     secondaryHex: "#FFFFFF",
+    crest: "/clubs/real-sociedad.png",
     tier: 3,
   },
   {
@@ -94,6 +103,7 @@ export const CLUBS: Club[] = [
     city: { ar: "جيرونا", tr: "Girona" },
     primaryHex: "#CD2534",
     secondaryHex: "#FFFFFF",
+    crest: "/clubs/girona.png",
     tier: 3,
   },
 ];

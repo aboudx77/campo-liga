@@ -113,7 +113,7 @@ export function TrackView({ locale, initialCode = "", initialTracking = null }: 
             </Button>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted">
+            <span className="text-xs font-medium text-muted">
               {dictionary.track.demoCodes}
             </span>
             {DEMO_TRACKING_CODES.map((demo) => (
@@ -124,7 +124,7 @@ export function TrackView({ locale, initialCode = "", initialTracking = null }: 
                   setCode(demo);
                   void lookup(demo);
                 }}
-                className="rounded-full border border-line bg-canvas px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] text-ink transition-colors hover:border-ink"
+                className="rounded-full border border-line bg-canvas px-3 py-1.5 font-mono text-xs tracking-[0.06em] text-ink transition-colors hover:border-ink"
               >
                 {demo}
               </button>
@@ -159,11 +159,11 @@ export function TrackView({ locale, initialCode = "", initialTracking = null }: 
             <div className="rounded-2xl border border-line bg-ink p-5 text-white sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/50">
+                  <p className="text-xs font-medium text-white/60">
                     {dictionary.track.orderNumber} #{tracked.orderNumber}
                   </p>
                   <p className="tracking-code mt-2 text-3xl font-semibold">{tracked.trackingCode}</p>
-                  <p className="mt-2 text-[11px] text-white/55">
+                  <p className="mt-2 text-xs text-white/60">
                     {dictionary.track.placedAt}: {formatDate(locale, tracked.placedAt)}
                   </p>
                 </div>
@@ -176,22 +176,22 @@ export function TrackView({ locale, initialCode = "", initialTracking = null }: 
 
               <dl className="mt-6 grid gap-4 border-t border-white/10 pt-4 sm:grid-cols-3">
                 <div>
-                  <dt className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
-                    <MapPin aria-hidden="true" className="size-3" />
+                  <dt className="flex items-center gap-1.5 text-xs font-medium text-white/55">
+                    <MapPin aria-hidden="true" className="size-3.5" />
                     {dictionary.track.currentLocation}
                   </dt>
-                  <dd className="mt-1 text-sm font-medium">{tracked.currentLocation ?? "—"}</dd>
+                  <dd className="mt-1 text-sm font-medium">{tracked.currentLocation ?? tracked.destinationCity}</dd>
                 </div>
                 <div>
-                  <dt className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
-                    <Clock aria-hidden="true" className="size-3" />
+                  <dt className="flex items-center gap-1.5 text-xs font-medium text-white/55">
+                    <Clock aria-hidden="true" className="size-3.5" />
                     {dictionary.track.lastUpdate}
                   </dt>
                   <dd className="mt-1 text-sm font-medium">{formatDateTime(locale, tracked.lastUpdate)}</dd>
                 </div>
                 <div>
-                  <dt className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
-                    <Truck aria-hidden="true" className="size-3" />
+                  <dt className="flex items-center gap-1.5 text-xs font-medium text-white/55">
+                    <Truck aria-hidden="true" className="size-3.5" />
                     {dictionary.track.estimatedDelivery}
                   </dt>
                   <dd className="mt-1 text-sm font-medium">{formatDate(locale, tracked.estimatedDelivery)}</dd>
@@ -304,7 +304,7 @@ export function TrackView({ locale, initialCode = "", initialTracking = null }: 
         </div>
 
         <div className="rounded-2xl border border-line bg-stage p-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">CL-YYYY-XXXX</p>
+          <p className="tracking-code text-xs font-medium text-muted">CL-YYYY-XXXX</p>
           <p className="mt-2 text-sm font-semibold text-ink">{dictionary.track.codeLabel}</p>
           <p className="mt-1 text-[11px] leading-6 text-muted">{dictionary.track.demoCodes}</p>
         </div>

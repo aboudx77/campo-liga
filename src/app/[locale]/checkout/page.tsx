@@ -46,8 +46,7 @@ export default async function CheckoutPage({ params }: CheckoutPageProps) {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
-      <p className="eyebrow">CAMPO LIGA · {dictionary.checkout.securePayment}</p>
-      <h1 className="mt-3 text-h1 font-bold tracking-tight text-ink">{dictionary.checkout.title}</h1>
+      <h1 className="text-h1 font-bold text-ink">{dictionary.checkout.title}</h1>
       <p className="mt-3 max-w-xl text-sm leading-7 text-muted">{dictionary.checkout.subtitle}</p>
       <div className="mt-10">
         <CheckoutView

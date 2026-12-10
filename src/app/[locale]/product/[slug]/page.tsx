@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ClubCrest } from "@/components/club-crest";
 import { ProductPurchase } from "@/components/product/product-purchase";
 import { JerseyImage } from "@/components/jersey-image";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const dictionary = getDictionary(locale);
   return {
     title: product.name[locale],
-    description: `${product.name[locale]} — ${dictionary.product.chooseVariant}`,
+    description: `${product.name[locale]} | ${dictionary.product.chooseVariant}`,
     openGraph: {
       title: product.name[locale],
       description: dictionary.meta.homeDescription,
@@ -41,7 +41,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const dictionary = getDictionary(locale);
   const club = getClub(product.clubSlug);
-  const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
   const liveStock = Object.fromEntries(
     getStockSnapshot()
       .filter((snapshot) => snapshot.productSlug === product.slug)
@@ -89,10 +88,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <section className="border-t border-line bg-surface">
           <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8">
             <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="eyebrow">{club?.name[locale] ?? dictionary.product.club}</p>
-                <h2 className="mt-2 text-h3 font-bold tracking-tight text-ink">
-                  {dictionary.common.viewAll} — {dictionary.product.kit}
+              <div className="flex items-center gap-3">
+                {club ? <ClubCrest club={club} size={32} decorative /> : null}
+                <h2 className="text-h3 font-bold text-ink">
+                  {club?.name[locale] ?? dictionary.product.club}
                 </h2>
               </div>
               <Link
@@ -107,25 +106,26 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 <Link
                   key={item.slug}
                   href={`/${locale}/product/${item.slug}`}
-                  className="group flex items-center gap-4 rounded-2xl border border-line bg-canvas p-3 transition-colors hover:border-ink"
+                  className="group flex items-center gap-4 rounded-2xl border border-line bg-canvas p-3 transition-colors duration-150 hover:border-ink"
                 >
-                  <JerseyImage
-                    src={item.image}
-                    alt={item.name[locale]}
-                    clubSlug={item.clubSlug}
-                    sizes="96px"
-                    className="w-24 shrink-0"
-                  />
+                  <div className="w-24 shrink-0">
+                    <JerseyImage
+                      src={item.image}
+                      alt={item.name[locale]}
+                      clubSlug={item.clubSlug}
+                      sizes="96px"
+                      className="rounded-xl"
+                    />
+                  </div>
                   <div className="min-w-0">
                     <Badge variant="muted">{dictionary.common.kits[item.kit]}</Badge>
                     <p className="mt-2 line-clamp-2 text-sm font-semibold leading-6 text-ink transition-colors group-hover:text-accent">
                       {item.name[locale]}
                     </p>
-                    <p className="mt-1 text-xs tabular text-muted">
+                    <p className="mt-1 text-xs tabular-nums text-muted">
                       {dictionary.common.from} {formatKurus(locale, lowestPrice(item, "fan"))}
                     </p>
                   </div>
-                  <Arrow aria-hidden="true" className="ms-auto size-4 shrink-0 text-muted" />
                 </Link>
               ))}
             </div>

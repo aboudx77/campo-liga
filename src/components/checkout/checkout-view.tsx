@@ -289,7 +289,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                 <CreditCard aria-hidden="true" className="size-5" />
               </span>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                <p className="text-xs font-medium text-muted">
                   {dictionary.checkout.orderNumber} #{order.orderNumber}
                 </p>
                 <h2 className="text-lg font-semibold text-ink">{dictionary.checkout.demoPaymentTitle}</h2>
@@ -514,7 +514,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                   <p className="mt-1 text-[11px] leading-6 text-muted">
                     {dictionary.checkout.demoPaymentBody}
                   </p>
-                  <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                  <p className="mt-2 text-xs text-muted">
                     {dictionary.checkout.testCardHint}
                   </p>
                 </div>

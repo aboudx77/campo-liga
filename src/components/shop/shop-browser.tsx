@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
+import { ClubCrest } from "@/components/club-crest";
 import { ProductCard } from "@/components/product-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -321,6 +322,45 @@ export function ShopBrowser({ locale, products, initialStock }: ShopBrowserProps
       </aside>
 
       <div>
+        <div
+          id="clubs"
+          className="mb-6 flex flex-wrap items-center gap-2 border-b border-line pb-5"
+        >
+          <button
+            type="button"
+            onClick={() => setClub("all")}
+            aria-pressed={club === "all"}
+            className={cn(
+              "inline-flex h-10 items-center rounded-full border px-3.5 text-xs font-semibold transition-colors duration-150",
+              club === "all"
+                ? "border-ink bg-ink text-white"
+                : "border-line bg-surface text-ink hover:border-ink/40",
+            )}
+          >
+            {dictionary.shop.allClubs}
+          </button>
+          {CLUBS.map((item) => {
+            const active = club === item.slug;
+            return (
+              <button
+                key={item.slug}
+                type="button"
+                onClick={() => setClub(active ? "all" : item.slug)}
+                aria-pressed={active}
+                className={cn(
+                  "inline-flex h-10 items-center gap-2 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
+                  active
+                    ? "border-ink bg-ink text-white"
+                    : "border-line bg-surface text-ink hover:border-ink/40",
+                )}
+              >
+                <ClubCrest club={item} size={20} decorative />
+                <span>{item.name[locale]}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <p className="text-sm font-medium text-muted">
             {dictionary.shop.results.replace("{count}", String(filtered.length))}
@@ -357,7 +397,7 @@ export function ShopBrowser({ locale, products, initialStock }: ShopBrowserProps
 
         {activeCount > 0 ? (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted">
+            <span className="text-xs font-medium text-muted">
               {dictionary.shop.activeFilters}
             </span>
             {query.trim() ? (
@@ -504,7 +544,7 @@ function isSort(value: string | null): value is SortKey {
 function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2.5 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
+      <legend className="mb-2.5 text-xs font-semibold text-ink">
         {label}
       </legend>
       {children}
@@ -527,7 +567,7 @@ function SegmentButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "rounded-lg border px-2 py-2 text-xs font-semibold transition-colors",
+        "min-h-10 rounded-lg border px-2 py-2 text-xs font-semibold transition-colors",
         active
           ? "border-ink bg-ink text-white"
           : "border-line bg-surface text-ink hover:border-ink/40",
@@ -553,7 +593,7 @@ function SizeChip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "min-w-10 rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition-colors",
+        "min-h-10 min-w-10 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors",
         active
           ? "border-ink bg-ink text-white"
           : "border-line bg-surface text-ink hover:border-ink/40",

@@ -99,7 +99,7 @@ export function CartDrawer({ locale }: { locale: Locale }) {
       >
         <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
           <div className="flex items-center gap-3">
-            <h2 id="cart-title" className="text-lg font-semibold tracking-tight text-ink">
+            <h2 id="cart-title" className="text-lg font-semibold text-ink">
               {dictionary.cart.title}
             </h2>
             <Badge variant="muted">

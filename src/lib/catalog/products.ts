@@ -109,8 +109,8 @@ function buildProducts(): Product[] {
         kit,
         season: SEASON,
         name: {
-          ar: `${club.name.ar} — ${kitName.ar} ${SEASON}`,
-          tr: `${club.name.tr} — ${kitName.tr} ${SEASON}`,
+          ar: `${club.name.ar} ${kitName.ar} ${SEASON}`,
+          tr: `${club.name.tr} ${SEASON} ${kitName.tr}`,
         },
         image: `/jerseys/${slug}.webp`,
         featured: FEATURED.has(slug),

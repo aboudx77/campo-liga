@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Eye, EyeOff, ShieldCheck, UserRound, Zap } from "lucide-react";
+import { Eye, EyeOff, ShieldCheck, UserRound } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -107,10 +107,7 @@ export function AuthForm({ locale, mode, demoMode }: AuthFormProps) {
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:py-20">
       <div className="order-2 rounded-2xl border border-line bg-ink p-7 text-white lg:order-1 lg:p-10">
-        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">
-          CAMPO LIGA · {dictionary.brand.latin}
-        </p>
-        <h2 className="mt-4 text-3xl font-bold tracking-tight">
+        <h2 className="text-3xl font-bold text-white">
           {mode === "login" ? dictionary.auth.loginTitle : dictionary.auth.registerTitle}
         </h2>
         <p className="mt-3 text-sm leading-7 text-white/60">
@@ -124,14 +121,8 @@ export function AuthForm({ locale, mode, demoMode }: AuthFormProps) {
           </li>
           <li className="flex items-start gap-3">
             <UserRound aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-white/45" />
-            {dictionary.home.trust3Body}
+            {dictionary.track.subtitle}
           </li>
-          {demoMode ? (
-            <li className="flex items-start gap-3">
-              <Zap aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-white/45" />
-              {dictionary.auth.demoNote}
-            </li>
-          ) : null}
         </ul>
 
         {demoMode ? (
@@ -171,8 +162,7 @@ export function AuthForm({ locale, mode, demoMode }: AuthFormProps) {
 
       <div className="order-1 lg:order-2">
         <div className="mx-auto w-full max-w-md">
-          <p className="eyebrow">{mode === "login" ? dictionary.auth.loginButton : dictionary.auth.registerButton}</p>
-          <h1 className="mt-3 text-h2 font-bold tracking-tight text-ink">
+          <h1 className="text-h2 font-bold text-ink">
             {mode === "login" ? dictionary.auth.loginTitle : dictionary.auth.registerTitle}
           </h1>
           <p className="mt-2 text-sm leading-7 text-muted">
