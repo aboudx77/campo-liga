@@ -7,6 +7,7 @@ export const FREE_SHIPPING_THRESHOLD_KURUS = 100_000;
 export const FLAT_SHIPPING_KURUS = 6_000;
 
 export function getShippingKurus(subtotalKurus: number): number {
+  if (subtotalKurus <= 0) return 0;
   return subtotalKurus >= FREE_SHIPPING_THRESHOLD_KURUS ? 0 : FLAT_SHIPPING_KURUS;
 }
 
@@ -47,7 +48,7 @@ export function getOrderTotals(lines: readonly PricedLine[]): OrderTotals {
     subtotalKurus,
     shippingKurus,
     totalKurus: subtotalKurus + shippingKurus,
-    freeShipping: shippingKurus === 0,
+    freeShipping: isFreeShipping(subtotalKurus),
     remainingForFreeShippingKurus: getFreeShippingRemainingKurus(subtotalKurus),
   };
 }

@@ -9,6 +9,17 @@ const SHIPPING_LABELS = {
 } as const;
 
 /**
+ * Distinguishes a real Stripe PaymentIntent (`pi_...`) from the showcase
+ * `mock_pi_...` marker persisted for local demo orders. Only real intents may
+ * be sent to the Stripe Refunds API.
+ */
+export function isRealStripePaymentIntent(
+  id: string | null | undefined,
+): id is string {
+  return Boolean(id && id.startsWith("pi_"));
+}
+
+/**
  * Pure builder for the Stripe Checkout payload. The shipping fee is sent as a
  * fixed-amount `shipping_options` entry so the amount Stripe charges always
  * reconciles with the order total (subtotal + 60 TRY / free over 1,000 TRY).

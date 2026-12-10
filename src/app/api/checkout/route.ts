@@ -15,6 +15,7 @@ import {
   type CheckoutSession,
 } from "@/lib/services/payments";
 import type { Order } from "@/lib/services/types";
+import { getSiteUrl } from "@/lib/utils/site-url";
 
 const customerSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
     let session: CheckoutSession;
     try {
       session = await createCheckoutSession(stored, {
-        baseUrl: process.env.NEXT_PUBLIC_APP_URL ?? new URL(request.url).origin,
+        baseUrl: getSiteUrl(),
         locale: body.locale,
       });
     } catch (error) {

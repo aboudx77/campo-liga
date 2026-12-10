@@ -11,3 +11,11 @@ export type {
   InventoryRepository,
   InventorySnapshot,
 } from "./contracts";
+
+/**
+ * Configured data adapter. `showcase` (default) uses the local repositories;
+ * setting `NEXT_PUBLIC_DATA_ADAPTER=supabase` selects the Supabase adapter.
+ */
+export function getDataAdapterMode(): "showcase" | "supabase" {
+  return process.env.NEXT_PUBLIC_DATA_ADAPTER === "supabase" ? "supabase" : "showcase";
+}

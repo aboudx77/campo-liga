@@ -3,6 +3,7 @@ import { clientKey, rateLimit, tooManyRequests } from "@/lib/api/rate-limit";
 import { apiError, apiJson } from "@/lib/api/responses";
 import { getCurrentUser } from "@/lib/services/local/auth";
 import { cancelOrder, getOrderById } from "@/lib/services/local/store";
+import { isRealStripePaymentIntent, refundStripePayment } from "@/lib/services/payments";
 
 export async function POST(
   request: Request,
@@ -37,12 +38,21 @@ export async function POST(
     }
 
     const order = cancelOrder(id, user.id, user.role === "admin");
+
+    // A confirmed order was already paid — refund the real Stripe charge before
+    // reporting the cancellation to the customer.
+    let refunded = false;
+    if (existing.status === "confirmed" && isRealStripePaymentIntent(existing.stripePaymentIntent)) {
+      refunded = await refundStripePayment(existing.stripePaymentIntent, order.id, "customer_cancelled");
+    }
+
     return apiJson({
       order: {
         orderId: order.id,
         status: order.status,
         trackingCode: order.trackingCode,
         cancelledAt: order.cancelledAt,
+        refunded,
       },
     });
   } catch (error) {
