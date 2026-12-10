@@ -39,10 +39,24 @@ test.describe("CAMPO LIGA — E2E Showcase Verification", () => {
     await expect(page.locator("body")).toContainText(/مجاني|0 ₺/);
 
     // Log in as demo customer and confirm cart items stay intact
-    await page.goto("/ar/login?next=/ar/checkout");
+    await page.goto("/ar/login?returnTo=%2Far%2Fcheckout");
     await page.getByRole("button", { name: /الدخول كعميل/i }).click();
-    await expect(page).toHaveURL(/\/ar\/checkout/);
+    await page.waitForURL((url) => url.pathname === "/ar/checkout");
+    expect(new URL(page.url()).pathname).toBe("/ar/checkout");
     await expect(page.locator("body")).toContainText(/المجموع|1,000|0 ₺/);
+  });
+
+  test("Unauthenticated admin and account routes redirect to login with returnTo (200, not 404)", async ({
+    request,
+  }) => {
+    for (const path of ["/ar/admin", "/ar/account"]) {
+      const response = await request.get(path);
+      expect(response.status()).toBe(200);
+
+      const finalUrl = new URL(response.url());
+      expect(finalUrl.pathname).toBe("/ar/login");
+      expect(finalUrl.searchParams.get("returnTo")).toBe(path);
+    }
   });
 
   test("Public tracking lookup works for seeded CL-2026-4821", async ({ page }) => {

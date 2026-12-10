@@ -6,8 +6,13 @@ import {
   attachStripeSession,
   createOrder,
   getOrderById,
+  releaseFailedCheckout,
 } from "@/lib/services/local/store";
-import { createCheckoutSession, isStripeConfigured } from "@/lib/services/payments";
+import {
+  createCheckoutSession,
+  isStripeConfigured,
+  type CheckoutSession,
+} from "@/lib/services/payments";
 import type { Order } from "@/lib/services/types";
 
 const customerSchema = z.object({
@@ -67,7 +72,11 @@ export async function POST(request: Request) {
     });
 
     if (replay) {
-      return apiJson({ replay: true, provider: "mock" as const, order: orderSummary(order) });
+      return apiJson({
+        replay: true,
+        provider: order.stripeSessionId ? ("stripe" as const) : ("mock" as const),
+        order: orderSummary(order),
+      });
     }
 
     if (!isStripeConfigured()) {
@@ -75,10 +84,16 @@ export async function POST(request: Request) {
     }
 
     const stored = getOrderById(order.id) ?? order;
-    const session = await createCheckoutSession(stored, {
-      baseUrl: process.env.NEXT_PUBLIC_APP_URL ?? new URL(request.url).origin,
-      locale: body.locale,
-    });
+    let session: CheckoutSession;
+    try {
+      session = await createCheckoutSession(stored, {
+        baseUrl: process.env.NEXT_PUBLIC_APP_URL ?? new URL(request.url).origin,
+        locale: body.locale,
+      });
+    } catch (error) {
+      releaseFailedCheckout(order.id);
+      throw error;
+    }
 
     if (session.provider === "stripe") {
       attachStripeSession(order.id, session.sessionId, session.expiresAt);

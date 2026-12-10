@@ -271,10 +271,7 @@
     "requiredFields": "Lütfen tüm zorunlu alanları doldur.",
     "welcome": "Hoş geldin {name}",
     "accountCreated": "Hesabın başarıyla oluşturuldu.",
-    "signOut": "Çıkış Yap",
-    "customerDemoEmail": "customer@campoliga.demo",
-    "adminDemoEmail": "admin@campoliga.demo",
-    "demoPassword": "demo1234"
+    "signOut": "Çıkış Yap"
   },
   "checkout": {
     "title": "Siparişi Tamamla",

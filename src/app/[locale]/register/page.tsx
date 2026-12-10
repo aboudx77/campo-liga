@@ -3,12 +3,15 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/auth-form";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isDemoModeEnabled } from "@/lib/auth/demo-mode";
+import { sanitizeReturnTo } from "@/lib/auth/return-to";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/services/local/auth";
 
 type RegisterPageProps = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ returnTo?: string; next?: string }>;
 };
 
 export async function generateMetadata({ params }: RegisterPageProps): Promise<Metadata> {
@@ -18,11 +21,16 @@ export async function generateMetadata({ params }: RegisterPageProps): Promise<M
   return { title: dictionary.meta.registerTitle, robots: { index: false } };
 }
 
-export default async function RegisterPage({ params }: RegisterPageProps) {
+export default async function RegisterPage({ params, searchParams }: RegisterPageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) return null;
+
   const user = await getCurrentUser();
-  if (user) redirect(`/${locale}/account`);
+  if (user) {
+    const { returnTo, next } = await searchParams;
+    const requested = typeof returnTo === "string" ? returnTo : typeof next === "string" ? next : null;
+    redirect(sanitizeReturnTo(requested) ?? `/${locale}/account`);
+  }
 
   return (
     <Suspense
@@ -33,7 +41,7 @@ export default async function RegisterPage({ params }: RegisterPageProps) {
         </div>
       }
     >
-      <AuthForm locale={locale} mode="register" />
+      <AuthForm locale={locale} mode="register" demoMode={isDemoModeEnabled()} />
     </Suspense>
   );
 }

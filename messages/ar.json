@@ -271,10 +271,7 @@
     "requiredFields": "يرجى تعبئة جميع الحقول المطلوبة.",
     "welcome": "أهلاً {name}",
     "accountCreated": "تم إنشاء حسابك بنجاح.",
-    "signOut": "تسجيل الخروج",
-    "customerDemoEmail": "customer@campoliga.demo",
-    "adminDemoEmail": "admin@campoliga.demo",
-    "demoPassword": "demo1234"
+    "signOut": "تسجيل الخروج"
   },
   "checkout": {
     "title": "إتمام الطلب",

@@ -3,12 +3,15 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AuthForm } from "@/components/auth/auth-form";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isDemoModeEnabled } from "@/lib/auth/demo-mode";
+import { sanitizeReturnTo } from "@/lib/auth/return-to";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/services/local/auth";
 
 type LoginPageProps = {
   params: Promise<{ locale: string }>;
+  searchParams: Promise<{ returnTo?: string; next?: string }>;
 };
 
 export async function generateMetadata({ params }: LoginPageProps): Promise<Metadata> {
@@ -18,11 +21,16 @@ export async function generateMetadata({ params }: LoginPageProps): Promise<Meta
   return { title: dictionary.meta.loginTitle, robots: { index: false } };
 }
 
-export default async function LoginPage({ params }: LoginPageProps) {
+export default async function LoginPage({ params, searchParams }: LoginPageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) return null;
+
   const user = await getCurrentUser();
-  if (user) redirect(`/${locale}/account`);
+  if (user) {
+    const { returnTo, next } = await searchParams;
+    const requested = typeof returnTo === "string" ? returnTo : typeof next === "string" ? next : null;
+    redirect(sanitizeReturnTo(requested) ?? `/${locale}/account`);
+  }
 
   return (
     <Suspense
@@ -33,7 +41,7 @@ export default async function LoginPage({ params }: LoginPageProps) {
         </div>
       }
     >
-      <AuthForm locale={locale} mode="login" />
+      <AuthForm locale={locale} mode="login" demoMode={isDemoModeEnabled()} />
     </Suspense>
   );
 }

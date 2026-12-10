@@ -68,6 +68,10 @@ function clone<T>(value: T): T {
   return structuredClone(value);
 }
 
+function idempotencyScopeKey(userId: string, idempotencyKey: string): string {
+  return `${userId}:${idempotencyKey}`;
+}
+
 function toPublicUser(user: StoredUser): User {
   return {
     id: user.id,
@@ -272,7 +276,10 @@ function buildSeedStore(): ShowcaseStore {
     userIdByEmail: usersByEmail,
     orders,
     orderIdByIdempotency: new Map(
-      [...orders.values()].map((order) => [order.idempotencyKey, order.id]),
+      [...orders.values()].map((order) => [
+        idempotencyScopeKey(order.userId, order.idempotencyKey),
+        order.id,
+      ]),
     ),
     addresses: new Map(),
     stock,
@@ -415,14 +422,18 @@ export function createOrder(input: CreateOrderInput): CreateOrderResult {
   const user = store.users.get(input.userId);
   if (!user) throw new AuthenticationError("Sign in to place an order.");
 
-  const existingId = store.orderIdByIdempotency.get(input.idempotencyKey);
-  if (existingId) {
-    const existing = store.orders.get(existingId);
-    if (existing) return { order: clone(existing), replay: true };
-  }
-
   if (!input.idempotencyKey || input.idempotencyKey.length < 8) {
     throw new ValidationError("A valid idempotency key is required.");
+  }
+
+  const scopeKey = idempotencyScopeKey(user.id, input.idempotencyKey);
+  const existingId = store.orderIdByIdempotency.get(scopeKey);
+  if (existingId) {
+    const existing = store.orders.get(existingId);
+    if (existing) {
+      if (existing.userId !== user.id) throw new ForbiddenError();
+      return { order: clone(existing), replay: true };
+    }
   }
 
   const lines = mergeLines(input.items);
@@ -490,7 +501,7 @@ export function createOrder(input: CreateOrderInput): CreateOrderResult {
 
   store.orderSeq += 1;
   store.orders.set(order.id, order);
-  store.orderIdByIdempotency.set(order.idempotencyKey, order.id);
+  store.orderIdByIdempotency.set(scopeKey, order.id);
 
   for (const { line, row } of priced) {
     row.reserved += line.quantity;
@@ -499,12 +510,39 @@ export function createOrder(input: CreateOrderInput): CreateOrderResult {
   return { order: clone(order), replay: false };
 }
 
-export function confirmOrderPayment(orderId: string): Order {
+const PAID_OR_LATER_STATUSES = new Set<Order["status"]>([
+  "confirmed",
+  "processing",
+  "shipped",
+  "in_transit",
+  "delivered",
+]);
+
+export type PaymentMeta = {
+  stripeSessionId?: string | null;
+  stripePaymentIntent?: string | null;
+};
+
+export function confirmOrderPayment(orderId: string, paymentMeta?: PaymentMeta): Order {
   const store = getShowcaseStore();
   const order = store.orders.get(orderId);
   if (!order) throw new NotFoundError("Order not found.");
 
-  if (order.status === "confirmed" || order.status === "processing" || order.status === "shipped" || order.status === "in_transit" || order.status === "delivered") {
+  if (paymentMeta?.stripeSessionId !== undefined) {
+    order.stripeSessionId = paymentMeta.stripeSessionId;
+  }
+  if (paymentMeta?.stripePaymentIntent !== undefined) {
+    order.stripePaymentIntent = paymentMeta.stripePaymentIntent;
+  }
+
+  if (PAID_OR_LATER_STATUSES.has(order.status)) {
+    return clone(order);
+  }
+
+  // A late webhook can arrive after the reservation sweep expired the order.
+  // The customer was charged, so mark it for refund without touching stock.
+  if (order.status === "expired" && paymentMeta?.stripePaymentIntent) {
+    order.status = "needs_refund";
     return clone(order);
   }
 
@@ -534,6 +572,25 @@ export function confirmOrderPayment(orderId: string): Order {
   );
 
   return clone(order);
+}
+
+/**
+ * Roll back a reservation when Stripe Checkout creation itself fails. The order
+ * never reached Stripe, so it is expired and its idempotency key is released.
+ */
+export function releaseFailedCheckout(orderId: string): void {
+  const store = getShowcaseStore();
+  const order = store.orders.get(orderId);
+  if (!order) return;
+  if (order.status !== "pending_payment" || order.stripeSessionId) return;
+
+  for (const item of order.items) {
+    const row = store.stock.get(item.sku);
+    if (row) row.reserved = Math.max(0, row.reserved - item.quantity);
+  }
+
+  store.orderIdByIdempotency.delete(idempotencyScopeKey(order.userId, order.idempotencyKey));
+  order.status = "expired";
 }
 
 export function cancelOrder(orderId: string, actorId: string, isAdmin: boolean): Order {

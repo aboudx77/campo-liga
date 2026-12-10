@@ -1,6 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { isDemoModeEnabled } from "@/lib/auth/demo-mode";
 import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, signSession, verifySession } from "@/lib/auth/session";
+import { DemoDisabledError } from "@/lib/services/errors";
 import {
   authenticate,
   createUser,
@@ -58,6 +60,7 @@ export async function register(input: {
 }
 
 export async function demoLogin(role: Role): Promise<User> {
+  if (!isDemoModeEnabled()) throw new DemoDisabledError();
   const user = getDemoUser(role);
   await setSessionCookie(user.id);
   return user;

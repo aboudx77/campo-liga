@@ -55,6 +55,13 @@ export class ForbiddenError extends CommerceError {
   }
 }
 
+export class DemoDisabledError extends CommerceError {
+  constructor() {
+    super("DEMO_DISABLED", "Demo login is disabled.");
+    this.name = "DemoDisabledError";
+  }
+}
+
 export class InvalidTransitionError extends CommerceError {
   constructor(message: string) {
     super("INVALID_TRANSITION", message);

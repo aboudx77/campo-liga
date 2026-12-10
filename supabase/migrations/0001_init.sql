@@ -218,7 +218,7 @@ create table if not exists public.orders (
   shipping_kurus integer not null check (shipping_kurus >= 0),
   total_kurus integer not null check (total_kurus >= 0),
   tracking_code text unique,
-  idempotency_key uuid not null unique,
+  idempotency_key uuid not null,
   stripe_session_id text,
   stripe_payment_intent text,
   reservation_expires_at timestamptz,
@@ -235,7 +235,8 @@ create table if not exists public.orders (
   cancelled_at timestamptz,
   updated_at timestamptz not null default now(),
   check (total_kurus = subtotal_kurus + shipping_kurus),
-  check (shipping_kurus = case when subtotal_kurus >= 100000 then 0 else 6000 end)
+  check (shipping_kurus = case when subtotal_kurus >= 100000 then 0 else 6000 end),
+  unique (user_id, idempotency_key)
 );
 
 create index if not exists orders_user_idx on public.orders (user_id, placed_at desc);
@@ -356,7 +357,9 @@ begin
     raise exception 'AUTH_REQUIRED' using errcode = 'P0001';
   end if;
 
-  select * into v_existing from public.orders where idempotency_key = p_idempotency_key;
+  select * into v_existing
+  from public.orders
+  where user_id = v_user and idempotency_key = p_idempotency_key;
   if found then
     return jsonb_build_object(
       'order_id', v_existing.id,

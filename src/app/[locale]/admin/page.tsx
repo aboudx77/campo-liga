@@ -21,6 +21,7 @@ import { categoryLabel, versionLabel } from "@/lib/catalog/labels";
 import { PRODUCTS, lowestPrice } from "@/lib/catalog/products";
 import { getClub } from "@/lib/catalog/clubs";
 import { formatKurus } from "@/lib/business/pricing";
+import { isDemoModeEnabled } from "@/lib/auth/demo-mode";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/services/local/auth";
@@ -59,13 +60,14 @@ export default async function AdminPage({ params }: AdminPageProps) {
         </span>
         <h1 className="mt-6 text-h1 font-bold tracking-tight text-ink">{dictionary.admin.accessDenied}</h1>
         <p className="mt-3 max-w-md text-sm leading-7 text-muted">{dictionary.admin.accessDeniedBody}</p>
-        <div className="mt-6 rounded-xl border border-line bg-surface p-4 text-xs leading-6 text-muted">
-          <p className="font-semibold text-ink">{dictionary.auth.demoAdmin}</p>
-          <p className="mt-1 font-mono">{dictionary.auth.adminDemoEmail}</p>
-          <p className="font-mono">
-            {dictionary.common.password}: {dictionary.auth.demoPassword}
-          </p>
-        </div>
+        {isDemoModeEnabled() ? (
+          <Link
+            href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/admin`)}`}
+            className="mt-5 text-sm font-semibold text-accent hover:underline"
+          >
+            {dictionary.admin.demoAdminHint}
+          </Link>
+        ) : null}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <Link
             href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/admin`)}`}

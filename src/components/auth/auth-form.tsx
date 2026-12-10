@@ -7,6 +7,7 @@ import { Eye, EyeOff, ShieldCheck, UserRound, Zap } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { sanitizeReturnTo } from "@/lib/auth/return-to";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils/cn";
@@ -15,9 +16,10 @@ import type { User } from "@/lib/services/types";
 type AuthFormProps = {
   locale: Locale;
   mode: "login" | "register";
+  demoMode: boolean;
 };
 
-export function AuthForm({ locale, mode }: AuthFormProps) {
+export function AuthForm({ locale, mode, demoMode }: AuthFormProps) {
   const dictionary = getDictionary(locale);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -29,11 +31,7 @@ export function AuthForm({ locale, mode }: AuthFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<"form" | "customer" | "admin" | null>(null);
 
-  const rawReturnTo = searchParams.get("returnTo");
-  const returnTo =
-    rawReturnTo && rawReturnTo.startsWith("/") && !rawReturnTo.startsWith("//")
-      ? rawReturnTo
-      : null;
+  const returnTo = sanitizeReturnTo(searchParams.get("returnTo") ?? searchParams.get("next"));
 
   const finish = (user: User) => {
     const fallback = user.role === "admin" ? `/${locale}/admin` : `/${locale}/account`;
@@ -128,43 +126,47 @@ export function AuthForm({ locale, mode }: AuthFormProps) {
             <UserRound aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-white/45" />
             {dictionary.home.trust3Body}
           </li>
-          <li className="flex items-start gap-3">
-            <Zap aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-white/45" />
-            {dictionary.auth.demoNote}
-          </li>
+          {demoMode ? (
+            <li className="flex items-start gap-3">
+              <Zap aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-white/45" />
+              {dictionary.auth.demoNote}
+            </li>
+          ) : null}
         </ul>
 
-        <div className="mt-8 rounded-xl bg-white/[0.06] p-4">
-          <p className="text-xs font-semibold">{dictionary.auth.demoTitle}</p>
-          <p className="mt-1.5 text-[11px] leading-6 text-white/55">{dictionary.auth.demoBody}</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => demo("customer")}
-              disabled={pending !== null}
-              className={cn(
-                "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/25 px-4 text-xs font-semibold transition-colors hover:bg-white hover:text-ink disabled:opacity-50",
-                pending === "customer" && "bg-white text-ink",
-              )}
-            >
-              <UserRound aria-hidden="true" className="size-3.5" />
-              {dictionary.auth.demoCustomer}
-            </button>
-            <button
-              type="button"
-              onClick={() => demo("admin")}
-              disabled={pending !== null}
-              className={cn(
-                "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-accent/50 bg-accent/20 px-4 text-xs font-semibold transition-colors hover:bg-accent disabled:opacity-50",
-                pending === "admin" && "bg-accent",
-              )}
-            >
-              <ShieldCheck aria-hidden="true" className="size-3.5" />
-              {dictionary.auth.demoAdmin}
-            </button>
+        {demoMode ? (
+          <div className="mt-8 rounded-xl bg-white/[0.06] p-4">
+            <p className="text-xs font-semibold">{dictionary.auth.demoTitle}</p>
+            <p className="mt-1.5 text-[11px] leading-6 text-white/55">{dictionary.auth.demoBody}</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => demo("customer")}
+                disabled={pending !== null}
+                className={cn(
+                  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/25 px-4 text-xs font-semibold transition-colors hover:bg-white hover:text-ink disabled:opacity-50",
+                  pending === "customer" && "bg-white text-ink",
+                )}
+              >
+                <UserRound aria-hidden="true" className="size-3.5" />
+                {dictionary.auth.demoCustomer}
+              </button>
+              <button
+                type="button"
+                onClick={() => demo("admin")}
+                disabled={pending !== null}
+                className={cn(
+                  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-accent/50 bg-accent/20 px-4 text-xs font-semibold transition-colors hover:bg-accent disabled:opacity-50",
+                  pending === "admin" && "bg-accent",
+                )}
+              >
+                <ShieldCheck aria-hidden="true" className="size-3.5" />
+                {dictionary.auth.demoAdmin}
+              </button>
+            </div>
+            <p className="mt-2 text-[10px] text-white/40">{dictionary.auth.demoNote}</p>
           </div>
-          <p className="mt-2 text-[10px] text-white/40">{dictionary.auth.demoNote}</p>
-        </div>
+        ) : null}
       </div>
 
       <div className="order-1 lg:order-2">
@@ -253,16 +255,6 @@ export function AuthForm({ locale, mode }: AuthFormProps) {
               {mode === "login" ? dictionary.auth.createAccount : dictionary.auth.loginButton}
             </Link>
           </p>
-
-          <div className="mt-6 rounded-xl border border-line bg-stage/60 p-4 text-[11px] leading-6 text-muted">
-            <p className="font-mono uppercase tracking-[0.14em]">{dictionary.auth.demoTitle}</p>
-            <p className="mt-1.5">
-              {dictionary.auth.customerDemoEmail} · {dictionary.auth.adminDemoEmail}
-            </p>
-            <p>
-              {dictionary.common.password}: {dictionary.auth.demoPassword}
-            </p>
-          </div>
         </div>
       </div>
     </div>

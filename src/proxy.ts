@@ -15,14 +15,15 @@ export function proxy(request: NextRequest) {
   }
 
   const section = segments[2] ?? "";
-  const isProtected = section === "admin" || section === "account";
+  const isProtected =
+    section === "admin" || section === "account" || section === "checkout";
   const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
 
   if (isProtected && !hasSession) {
     const url = request.nextUrl.clone();
-    url.pathname = `/${maybeLocale}/auth/login`;
+    url.pathname = `/${maybeLocale}/login`;
     url.search = "";
-    url.searchParams.set("next", `${pathname}${search}`);
+    url.searchParams.set("returnTo", `${pathname}${search}`);
     return NextResponse.redirect(url);
   }
 

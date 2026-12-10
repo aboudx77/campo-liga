@@ -1,5 +1,5 @@
 import Stripe from "stripe";
-import { confirmOrderPayment, expireOrder } from "@/lib/services/local/store";
+import { handleStripeWebhookEvent } from "@/lib/services/payments/webhook-handler";
 
 export const runtime = "nodejs";
 
@@ -40,19 +40,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (event.type === "checkout.session.completed") {
-      const session = event.data.object as Stripe.Checkout.Session;
-      const orderId = session.metadata?.order_id ?? session.client_reference_id;
-      if (orderId) confirmOrderPayment(orderId);
-    }
+    const result = await handleStripeWebhookEvent(event, async (paymentIntentId, orderId) => {
+      await stripe.refunds.create(
+        {
+          payment_intent: paymentIntentId,
+          reason: "requested_by_customer",
+          metadata: { order_id: orderId, reason: "reservation_expired" },
+        },
+        { idempotencyKey: `refund_${orderId}` },
+      );
+    });
 
-    if (event.type === "checkout.session.expired") {
-      const session = event.data.object as Stripe.Checkout.Session;
-      const orderId = session.metadata?.order_id ?? session.client_reference_id;
-      if (orderId) expireOrder(orderId);
-    }
-
-    return Response.json({ received: true });
+    return Response.json(result.body, { status: result.status });
   } catch (error) {
     console.error("Stripe webhook handling failed:", error);
     return Response.json(
