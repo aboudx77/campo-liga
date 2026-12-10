@@ -1,31 +1,18 @@
 import Link from "next/link";
-import Image from "next/image";
+import { CLUBS } from "@/lib/catalog/clubs";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils/cn";
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const dictionary = getDictionary(locale);
   const year = new Date().getFullYear();
+  const topClubs = CLUBS.slice(0, 5);
 
   return (
-    <footer className="border-t border-line bg-surface">
-      <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div className="max-w-sm">
-            <Link href={`/${locale}`} className="flex items-center gap-2.5">
-              <Image src="/brand/crest.svg" alt="" width={36} height={36} className="size-9" />
-              <span className="flex flex-col leading-none">
-                <span className="font-latin text-[17px] font-extrabold text-ink">
-                  {dictionary.brand.latin}
-                </span>
-                {dictionary.brand.name !== dictionary.brand.latin ? (
-                  <span className="mt-1 text-[10px] text-muted">{dictionary.brand.name}</span>
-                ) : null}
-              </span>
-            </Link>
-            <p className="mt-4 text-sm leading-7 text-muted">{dictionary.footer.aboutBody}</p>
-          </div>
-
+    <footer className="rounded-none border-t border-line bg-canvas">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-2 gap-10 lg:grid-cols-4">
           <FooterColumn title={dictionary.footer.shopTitle}>
             <FooterLink href={`/${locale}/shop`}>{dictionary.nav.shop}</FooterLink>
             <FooterLink href={`/${locale}/shop?category=men`}>
@@ -37,6 +24,14 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <FooterLink href={`/${locale}/shop?category=kids`}>
               {dictionary.common.categories.kids}
             </FooterLink>
+          </FooterColumn>
+
+          <FooterColumn title={dictionary.footer.clubsTitle}>
+            {topClubs.map((club) => (
+              <FooterLink key={club.slug} href={`/${locale}/shop?club=${club.slug}`}>
+                {club.name[locale]}
+              </FooterLink>
+            ))}
           </FooterColumn>
 
           <FooterColumn title={dictionary.footer.helpTitle}>
@@ -57,13 +52,38 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           </FooterColumn>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-line pt-6 text-xs leading-6 text-muted">
-          <p className="max-w-2xl">{dictionary.common.showcaseNotice}</p>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-hairline-soft pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p>{dictionary.common.showcaseNotice}</p>
             <p>
-              © {year} {dictionary.brand.latin}. {dictionary.footer.rights}
+              © {year} {dictionary.brand.latin}. {dictionary.footer.rights} ·{" "}
+              {dictionary.footer.madeIn}
             </p>
-            <p>{dictionary.footer.madeIn}</p>
+          </div>
+          <div className="flex items-center gap-3 font-medium">
+            <Link
+              href="/ar"
+              hrefLang="ar"
+              className={cn(
+                "transition-colors duration-150 hover:text-ink",
+                locale === "ar" ? "text-ink" : "text-muted",
+              )}
+            >
+              العربية
+            </Link>
+            <span aria-hidden="true" className="text-line">
+              /
+            </span>
+            <Link
+              href="/tr"
+              hrefLang="tr"
+              className={cn(
+                "transition-colors duration-150 hover:text-ink",
+                locale === "tr" ? "text-ink" : "text-muted",
+              )}
+            >
+              Türkçe
+            </Link>
           </div>
         </div>
       </div>
@@ -74,7 +94,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="text-xs font-semibold text-ink">{title}</h2>
+      <h2 className="text-base font-medium text-ink">{title}</h2>
       <ul className="mt-4 space-y-2.5">{children}</ul>
     </div>
   );
@@ -85,7 +105,7 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
     <li>
       <Link
         href={href}
-        className="text-sm font-medium text-muted transition-colors duration-200 hover:text-ink"
+        className="text-sm font-medium text-muted transition-colors duration-150 hover:text-ink"
       >
         {children}
       </Link>

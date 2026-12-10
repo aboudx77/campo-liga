@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { ClubRail } from "@/components/home/club-rail";
 import { HeroKitShowcase, type HeroKitItem } from "@/components/home/hero-kit-showcase";
-import { ClubCrest } from "@/components/club-crest";
 import { ProductCard } from "@/components/product-card";
-import { SectionHeading } from "@/components/ui/section-heading";
 import { buttonStyles } from "@/components/ui/button";
 import { getFeaturedProducts, getProduct, lowestPrice } from "@/lib/catalog/products";
 import { getClub, CLUBS } from "@/lib/catalog/clubs";
 import { kitLabel } from "@/lib/catalog/labels";
-import type { Product } from "@/lib/catalog/types";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -28,20 +26,18 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
   };
 }
 
-const HERO_SLUGS = [
-  "real-madrid-home",
-  "barcelona-home",
-  "atletico-madrid-home",
-  "real-betis-home",
+const HERO_CLUB_SLOTS = [
+  { slug: "real-madrid-home", campaignImage: "/campaigns/campaign-men.webp" },
+  { slug: "barcelona-home", campaignImage: "/campaigns/campaign-women.webp" },
+  { slug: "atletico-madrid-home", campaignImage: "/campaigns/campaign-kids.webp" },
+  { slug: "real-betis-home", campaignImage: "/campaigns/campaign-fan.webp" },
 ] as const;
 
-const CATEGORY_CARDS = [
-  { key: "men", image: "/jerseys/real-betis-home.webp" },
-  { key: "women", image: "/jerseys/barcelona-home.webp" },
-  { key: "kids", image: "/jerseys/girona-home.webp" },
+const AUDIENCE_TILES = [
+  { key: "men", image: "/campaigns/campaign-men.webp" },
+  { key: "women", image: "/campaigns/campaign-women.webp" },
+  { key: "kids", image: "/campaigns/campaign-kids.webp" },
 ] as const;
-
-const CLOSING_IMAGE = "/jerseys/atletico-madrid-home.webp";
 
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params;
@@ -50,23 +46,66 @@ export default async function HomePage({ params }: HomePageProps) {
   const dictionary = getDictionary(normalized);
   const featured = getFeaturedProducts().slice(0, 6);
 
-  const heroItems: HeroKitItem[] = HERO_SLUGS.map((slug) => getProduct(slug))
-    .filter((product): product is Product => Boolean(product))
-    .map((product) => {
-      const club = getClub(product.clubSlug);
-      return {
+  const heroItems: HeroKitItem[] = HERO_CLUB_SLOTS.flatMap((slot) => {
+    const product = getProduct(slot.slug);
+    if (!product) return [];
+    const club = getClub(product.clubSlug);
+    return [
+      {
         productSlug: product.slug,
         clubSlug: product.clubSlug,
         clubName: club ? club.name[normalized] : product.name[normalized],
         kitLabel: kitLabel(dictionary, product.kit),
         image: product.image,
+        campaignImage: slot.campaignImage,
         fanPrice: lowestPrice(product, "fan"),
         playerPrice: lowestPrice(product, "player"),
-      };
-    });
+      },
+    ];
+  });
+
+  const editorialTiles = [
+    {
+      href: `/${normalized}/shop?version=player`,
+      image: "/campaigns/campaign-player.webp",
+      title: dictionary.home.playerTitle,
+      body: dictionary.home.playerBody,
+      cta: dictionary.home.shopPlayer,
+    },
+    {
+      href: `/${normalized}/shop?version=fan`,
+      image: "/campaigns/campaign-fan.webp",
+      title: dictionary.home.fanTitle,
+      body: dictionary.home.fanBody,
+      cta: dictionary.home.shopFan,
+    },
+  ];
+
+  const disclosureRows = [
+    {
+      title: dictionary.home.fanTitle,
+      body: `${dictionary.home.fanBody} ${dictionary.home.fanPoint1}. ${dictionary.home.fanPoint2}. ${dictionary.home.fanPrice}.`,
+      defaultOpen: true,
+    },
+    {
+      title: dictionary.home.playerTitle,
+      body: `${dictionary.home.playerBody} ${dictionary.home.playerPoint1}. ${dictionary.home.playerPoint2}. ${dictionary.home.playerPrice}.`,
+      defaultOpen: false,
+    },
+    {
+      title: dictionary.home.specSizingTitle,
+      body: dictionary.home.specSizingBody,
+      defaultOpen: false,
+    },
+    {
+      title: dictionary.home.specCareTitle,
+      body: dictionary.home.specCareBody,
+      defaultOpen: false,
+    },
+  ];
 
   return (
-    <div>
+    <div className="space-y-12 md:space-y-16">
       <HeroKitShowcase
         locale={normalized}
         items={heroItems}
@@ -74,189 +113,131 @@ export default async function HomePage({ params }: HomePageProps) {
           title: dictionary.home.title,
           subtitle: dictionary.home.subtitle,
           cta: dictionary.home.cta,
-          secondaryCta: dictionary.home.secondaryCta,
           switcherLabel: dictionary.home.kitSwitcherLabel,
           viewKit: dictionary.home.viewKit,
-          fanLabel: dictionary.common.versions.fan,
-          playerLabel: dictionary.common.versions.player,
         }}
       />
 
-      <section className="mx-auto w-full max-w-7xl px-5 py-section sm:px-8">
-        <SectionHeading
-          title={dictionary.home.clubsTitle}
-          description={dictionary.home.clubsSubtitle}
-          action={
-            <Link href={`/${normalized}/shop`} className={buttonStyles({ variant: "ghost", size: "sm" })}>
-              {dictionary.common.viewAll}
-            </Link>
-          }
-        />
-        <ul className="mt-9 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {CLUBS.map((club) => (
-            <li key={club.slug}>
-              <Link
-                href={`/${normalized}/shop?club=${club.slug}`}
-                className="group flex h-full items-center gap-3.5 rounded-2xl border border-line bg-surface px-4 py-4 transition-colors duration-200 hover:border-ink"
-              >
-                <ClubCrest club={club} size={44} decorative />
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold text-ink transition-colors duration-200 group-hover:text-accent">
-                    {club.name[normalized]}
-                  </span>
-                  <span className="mt-0.5 block truncate text-[11px] text-muted">
-                    {club.city[normalized]}
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="border-y border-line bg-stage/50">
-        <div className="mx-auto w-full max-w-7xl px-5 py-section sm:px-8">
-          <SectionHeading
-            title={dictionary.home.featuredTitle}
-            description={dictionary.home.featuredSubtitle}
-            action={
-              <Link
-                href={`/${normalized}/shop`}
-                className={buttonStyles({ variant: "secondary", size: "sm" })}
-              >
-                {dictionary.common.viewAll}
-              </Link>
-            }
-          />
-          <div className="mt-9 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((product, index) => (
-              <ProductCard
-                key={product.slug}
-                product={product}
-                locale={normalized}
-                dictionary={dictionary}
-                priority={index < 3}
+      <section className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {editorialTiles.map((tile) => (
+            <div
+              key={tile.href}
+              className="group relative aspect-[4/5] overflow-hidden rounded-none bg-ink"
+            >
+              <Image
+                src={tile.image}
+                alt={tile.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
               />
-            ))}
-          </div>
+              <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-ink/90 via-ink/30 to-transparent p-6 sm:p-8 lg:p-10">
+                <h2 className="text-h2 font-medium text-white">{tile.title}</h2>
+                <p className="mt-2 max-w-md text-sm leading-relaxed text-white/80">{tile.body}</p>
+                <div className="mt-5">
+                  <Link href={tile.href} className={buttonStyles({ variant: "onImage", size: "md" })}>
+                    {tile.cta}
+                  </Link>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      <section className="mx-auto w-full max-w-7xl px-5 py-section sm:px-8">
-        <SectionHeading
-          title={dictionary.home.categoriesTitle}
-          description={dictionary.home.categoriesSubtitle}
-        />
-        <div className="mt-9 grid gap-4 md:grid-cols-3">
-          {CATEGORY_CARDS.map((card) => (
-            <Link
-              key={card.key}
-              href={`/${normalized}/shop?category=${card.key}`}
-              className="group overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-200 hover:border-ink"
-            >
-              <div className="studio-frame relative aspect-[4/5] overflow-hidden">
+      <ClubRail
+        locale={normalized}
+        clubs={CLUBS}
+        title={dictionary.home.clubsTitle}
+        prevLabel={dictionary.home.prevClubs}
+        nextLabel={dictionary.home.nextClubs}
+      />
+
+      <section className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-h2 font-medium text-ink">{dictionary.home.featuredTitle}</h2>
+          <Link
+            href={`/${normalized}/shop`}
+            className="shrink-0 border-b border-ink pb-0.5 text-sm font-medium text-ink transition-colors duration-150 hover:text-charcoal"
+          >
+            {dictionary.common.viewAll}
+          </Link>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-x-3 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((product, index) => (
+            <ProductCard
+              key={product.slug}
+              product={product}
+              locale={normalized}
+              dictionary={dictionary}
+              priority={index < 3}
+            />
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {AUDIENCE_TILES.map((tile) => {
+            const label = dictionary.home[`${tile.key}Title`];
+            return (
+              <Link
+                key={tile.key}
+                href={`/${normalized}/shop?category=${tile.key}`}
+                className="group relative block aspect-[4/5] overflow-hidden rounded-none bg-ink"
+              >
                 <Image
-                  src={card.image}
-                  alt={dictionary.home[`${card.key}Title`]}
+                  src={tile.image}
+                  alt={label}
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
                 />
-              </div>
-              <div className="border-t border-line p-5">
-                <h3 className="text-lg font-semibold text-ink">
-                  {dictionary.home[`${card.key}Title`]}
-                </h3>
-                <p className="mt-1 text-sm leading-6 text-muted">
-                  {dictionary.home[`${card.key}Body`]}
-                </p>
-              </div>
-            </Link>
-          ))}
+                <div className="absolute inset-0 flex items-end bg-gradient-to-t from-ink/75 via-transparent to-transparent p-6">
+                  <span className={buttonStyles({ variant: "onImage", size: "md" })}>{label}</span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
-      <section className="bg-ink text-white">
-        <div className="mx-auto w-full max-w-7xl px-5 py-section sm:px-8">
-          <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
-            <div>
-              <h2 className="text-h2 font-bold tracking-tight">{dictionary.home.compareTitle}</h2>
-              <p className="mt-4 max-w-md text-sm leading-7 text-white/65">
-                {dictionary.home.compareSubtitle}
-              </p>
+      <section className="mx-auto w-full max-w-[1440px] bg-canvas px-4 pb-16 sm:px-6 lg:px-10">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+          <div>
+            <h2 className="text-h2 font-medium text-ink">{dictionary.home.compareTitle}</h2>
+            <p className="mt-3 max-w-md text-base leading-relaxed text-muted">
+              {dictionary.home.compareSubtitle}
+            </p>
+            <div className="mt-6">
               <Link
                 href={`/${normalized}/shop`}
-                className={buttonStyles({ variant: "primary", size: "lg", className: "mt-7" })}
+                className={buttonStyles({ variant: "primary", size: "md" })}
               >
                 {dictionary.home.compareCta}
               </Link>
             </div>
-
-            <div className="grid gap-px overflow-hidden rounded-2xl border border-white/12 bg-white/12 sm:grid-cols-2">
-              <div className="bg-ink p-6">
-                <h3 className="text-lg font-semibold">{dictionary.home.fanTitle}</h3>
-                <p className="mt-3 text-sm leading-6 text-white/60">{dictionary.home.fanBody}</p>
-                <ul className="mt-5 space-y-2.5 text-sm text-white/75">
-                  {[dictionary.home.fanPoint1, dictionary.home.fanPoint2, dictionary.home.fanPoint3].map(
-                    (point) => (
-                      <li key={point} className="flex items-start gap-2.5">
-                        <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-white/40" />
-                        {point}
-                      </li>
-                    ),
-                  )}
-                </ul>
-                <p className="mt-6 border-t border-white/12 pt-4 text-sm font-semibold tabular text-white">
-                  {dictionary.home.fanPrice}
-                </p>
-              </div>
-
-              <div className="bg-white/[0.04] p-6">
-                <h3 className="text-lg font-semibold">{dictionary.home.playerTitle}</h3>
-                <p className="mt-3 text-sm leading-6 text-white/60">{dictionary.home.playerBody}</p>
-                <ul className="mt-5 space-y-2.5 text-sm text-white/75">
-                  {[
-                    dictionary.home.playerPoint1,
-                    dictionary.home.playerPoint2,
-                    dictionary.home.playerPoint3,
-                  ].map((point) => (
-                    <li key={point} className="flex items-start gap-2.5">
-                      <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-white/40" />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-6 border-t border-white/12 pt-4 text-sm font-semibold tabular text-white">
-                  {dictionary.home.playerPrice}
-                </p>
-              </div>
-            </div>
           </div>
-        </div>
-      </section>
 
-      <section className="border-t border-line bg-surface">
-        <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-section sm:px-8 lg:grid-cols-2 lg:items-center">
-          <div className="max-w-lg">
-            <h2 className="text-h2 font-bold tracking-tight text-ink">
-              {dictionary.home.editorialTitle}
-            </h2>
-            <p className="mt-4 text-sm leading-8 text-muted">{dictionary.home.editorialBody}</p>
-            <Link
-              href={`/${normalized}/shop`}
-              className={buttonStyles({ variant: "dark", size: "md", className: "mt-7" })}
-            >
-              {dictionary.home.editorialCta}
-            </Link>
-          </div>
-          <div className="studio-frame relative mx-auto aspect-[4/5] w-full max-w-lg overflow-hidden rounded-2xl">
-            <Image
-              src={CLOSING_IMAGE}
-              alt={dictionary.home.editorialTitle}
-              fill
-              sizes="(max-width: 1024px) 100vw, 46vw"
-              className="object-cover"
-            />
+          <div>
+            {disclosureRows.map((row) => (
+              <details
+                key={row.title}
+                open={row.defaultOpen || undefined}
+                className="group border-t border-line py-5 last:border-b"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
+                  <span>{row.title}</span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="size-5 shrink-0 text-ink transition-transform duration-150 group-open:rotate-180"
+                  />
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-muted">{row.body}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

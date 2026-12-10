@@ -16,7 +16,8 @@
     "login": "Giriş Yap",
     "logout": "Çıkış Yap",
     "menu": "Menü",
-    "search": "Ara"
+    "search": "Ara",
+    "searchPlaceholder": "Kulüp veya forma ara"
   },
   "common": {
     "freeShipping": "1.000 ₺ üzeri siparişlerde ücretsiz kargo",
@@ -129,7 +130,15 @@
     "compareCta": "Versiyonunu mağazada seç",
     "editorialTitle": "Her formanın bir hikâyesi var",
     "editorialBody": "Tarih taşıyan formaları seçiyor, renkleri ve kesimleri adil karşılaştırman için tek stüdyo ışığında fotoğraflıyoruz. İsim ve numara yok, formanın kendisi.",
-    "editorialCta": "Koleksiyonu keşfet"
+    "editorialCta": "Koleksiyonu keşfet",
+    "shopPlayer": "Oyuncu Formasını İncele",
+    "shopFan": "Taraftar Formasını İncele",
+    "prevClubs": "Önceki kulüpler",
+    "nextClubs": "Sonraki kulüpler",
+    "specSizingTitle": "Beden ve Kesim",
+    "specSizingBody": "Yetişkin bedenleri S'den XXL'e, çocuk bedenleri 6-13 yaş aralığındadır. Taraftar forması klasik rahat kesim, oyuncu forması dar sportif kesimdir.",
+    "specCareTitle": "Forma Bakımı",
+    "specCareBody": "Soğuk suyla ters çevirerek yıkayın, ağartıcı kullanmayın ve arma ile renkleri korumak için düşük ısıda kurutun."
   },
   "shop": {
     "title": "Mağaza",
@@ -505,6 +514,7 @@
     "aboutTitle": "CAMPO LIGA",
     "aboutBody": "LaLiga formaları için, portfolyoda sergilenmek üzere özenle hazırlanmış demo mağaza.",
     "shopTitle": "Mağaza",
+    "clubsTitle": "Kulüpler",
     "helpTitle": "Yardım",
     "legalTitle": "Yasal",
     "shippingPolicy": "Kargo Politikası",

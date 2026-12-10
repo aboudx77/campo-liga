@@ -49,6 +49,7 @@ export interface Product {
   season: string;
   name: LocalizedText;
   image: string;
+  swatchHex: string;
   featured: boolean;
   variants: ProductVariant[];
 }

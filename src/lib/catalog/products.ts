@@ -39,6 +39,31 @@ const KIT_NAMES: Record<Kit, { ar: string; tr: string }> = {
   third: { ar: "الطقم الثالث", tr: "Üçüncü Forma" },
 };
 
+const SWATCH_HEX_BY_SLUG: Record<string, string> = {
+  "real-madrid-home": "#FFFFFF",
+  "real-madrid-away": "#C66137",
+  "real-madrid-third": "#3A3B3D",
+  "barcelona-home": "#004D98",
+  "barcelona-away": "#8F1838",
+  "barcelona-third": "#B4ECE0",
+  "atletico-madrid-home": "#CB3524",
+  "atletico-madrid-away": "#1E293B",
+  "sevilla-home": "#FFFFFF",
+  "sevilla-away": "#C8102E",
+  "real-betis-home": "#00954C",
+  "real-betis-away": "#14532D",
+  "valencia-home": "#FFFFFF",
+  "valencia-away": "#1F2937",
+  "villarreal-home": "#FACC15",
+  "villarreal-away": "#0F3D6E",
+  "athletic-club-home": "#D92328",
+  "athletic-club-away": "#3A3B3D",
+  "real-sociedad-home": "#0067B1",
+  "real-sociedad-away": "#1E3A5F",
+  "girona-home": "#CD2534",
+  "girona-away": "#1E293B",
+};
+
 const SEASON = "2026/27";
 
 function hash(input: string): number {
@@ -113,6 +138,7 @@ function buildProducts(): Product[] {
           tr: `${club.name.tr} ${SEASON} ${kitName.tr}`,
         },
         image: `/jerseys/${slug}.webp`,
+        swatchHex: SWATCH_HEX_BY_SLUG[slug] ?? club.primaryHex,
         featured: FEATURED.has(slug),
         variants: buildVariants(club.slug, kit),
       } satisfies Product;
@@ -130,6 +156,10 @@ export const variantBySku = new Map(
 
 export function listProducts(): Product[] {
   return PRODUCTS;
+}
+
+export function getClubProducts(clubSlug: string): Product[] {
+  return PRODUCTS.filter((product) => product.clubSlug === clubSlug);
 }
 
 export function getProduct(slug: string): Product | undefined {

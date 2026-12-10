@@ -16,8 +16,8 @@ type JerseyImageProps = {
 };
 
 /**
- * Studio jersey image framed seamlessly against the warm stage surface with a
- * 1px neutral inset outline and deterministic SVG fallback on error.
+ * Studio jersey image framed seamlessly against the #F5F5F5 stage surface
+ * with zero border, zero radius, and deterministic SVG fallback on error.
  */
 export function JerseyImage({
   src,
@@ -35,7 +35,7 @@ export function JerseyImage({
   return (
     <div
       className={cn(
-        "studio-frame relative aspect-[4/5] w-full overflow-hidden rounded-2xl",
+        "studio-frame relative aspect-[4/5] w-full overflow-hidden rounded-none",
         className,
       )}
     >
@@ -72,7 +72,7 @@ function JerseyFallback({ clubSlug, alt }: { clubSlug: string; alt: string }) {
       className="h-full w-full"
       preserveAspectRatio="xMidYMid meet"
     >
-      <rect width="300" height="375" fill="#EFEDE6" />
+      <rect width="300" height="375" fill="#F5F5F5" />
       <ellipse cx="150" cy="340" rx="82" ry="9" fill="#111318" opacity="0.08" />
       <path
         d="M128 54c4 14 17 22 22 22s18-8 22-22l25 6 31 10 36 56-30 18-25-27v170c-19 9-79 9-98 0V117l-25 27-30-18 36-56 31-10Z"

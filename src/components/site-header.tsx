@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { LogIn, Menu, ShieldCheck, ShoppingBag, UserRound, X } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useCartHydrated, useCartStore } from "@/stores/cart";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
@@ -18,6 +18,7 @@ type SiteHeaderProps = {
 export function SiteHeader({ locale }: SiteHeaderProps) {
   const dictionary = getDictionary(locale);
   const pathname = usePathname();
+  const router = useRouter();
   const hydrated = useCartHydrated();
   const cartCount = useCartStore((state) =>
     state.items.reduce((sum, item) => sum + item.quantity, 0),
@@ -26,6 +27,7 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
 
   const [user, setUser] = useState<User | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -70,151 +72,260 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
   })();
 
   const accountHref = user ? `/${locale}/account` : `/${locale}/login`;
+  const accountLabel = user ? user.fullName.split(" ")[0] : dictionary.nav.login;
+
   const navItems = [
-    { href: `/${locale}/shop`, label: dictionary.nav.shop },
-    { href: `/${locale}/shop#clubs`, label: dictionary.nav.clubs },
-    { href: `/${locale}/track`, label: dictionary.nav.track },
+    { href: `/${locale}/shop`, label: dictionary.nav.shop, matchExact: true },
+    { href: `/${locale}/shop?category=men`, label: dictionary.common.categories.men, matchExact: false },
+    {
+      href: `/${locale}/shop?category=women`,
+      label: dictionary.common.categories.women,
+      matchExact: false,
+    },
+    {
+      href: `/${locale}/shop?category=kids`,
+      label: dictionary.common.categories.kids,
+      matchExact: false,
+    },
+    { href: `/${locale}/#clubs`, label: dictionary.nav.clubs, matchExact: false },
   ];
 
+  function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = searchQuery.trim();
+    const destination = trimmed
+      ? `/${locale}/shop?q=${encodeURIComponent(trimmed)}`
+      : `/${locale}/shop`;
+    setMenuOpen(false);
+    router.push(destination);
+  }
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-canvas/92 backdrop-blur-md">
-      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
-        <Link
-          href={`/${locale}`}
-          className="flex shrink-0 items-center gap-2.5"
-          aria-label={dictionary.brand.latin}
-        >
-          <Image
-            src="/brand/crest.svg"
-            alt=""
-            width={36}
-            height={36}
-            className="size-9"
-            priority
-          />
-          <span className="flex flex-col leading-none">
-            <span className="font-latin text-[17px] font-extrabold text-ink">
-              {dictionary.brand.latin}
-            </span>
-            {dictionary.brand.name !== dictionary.brand.latin ? (
-              <span className="mt-1 text-[10px] font-medium text-muted">
-                {dictionary.brand.name}
-              </span>
-            ) : null}
-          </span>
-        </Link>
-
-        <nav aria-label={dictionary.nav.menu} className="hidden items-center gap-7 lg:flex">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "py-1 text-sm font-semibold text-ink transition-colors duration-200 hover:text-accent",
-                pathname === item.href && "text-accent",
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-1 sm:gap-1.5">
+    <>
+      <div className="h-9 rounded-none bg-stage">
+        <div className="mx-auto flex h-9 w-full max-w-[1440px] items-center justify-end gap-3 px-4 text-xs font-medium text-ink sm:px-6 lg:px-10">
           <Link
             href={switchedPath}
             hrefLang={otherLocale}
-            className="grid h-11 min-w-11 place-items-center rounded-full border border-line px-3 text-[11px] font-bold text-ink transition-colors duration-150 hover:border-ink hover:bg-surface sm:h-10 sm:min-w-10"
-            aria-label={dictionary.common.language}
+            className="transition-colors duration-150 hover:text-charcoal"
           >
-            {otherLocale === "ar" ? "AR" : "TR"}
+            {otherLocale === "ar" ? "العربية" : "Türkçe"}
           </Link>
-
+          <span aria-hidden="true" className="text-line">
+            |
+          </span>
+          <Link
+            href={`/${locale}/track`}
+            className="transition-colors duration-150 hover:text-charcoal"
+          >
+            {dictionary.nav.track}
+          </Link>
+          <span aria-hidden="true" className="text-line">
+            |
+          </span>
           <Link
             href={accountHref}
-            className="hidden h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-ink transition-colors duration-200 hover:bg-stage sm:flex"
+            className="max-w-28 truncate transition-colors duration-150 hover:text-charcoal"
           >
-            {user?.role === "admin" ? (
-              <ShieldCheck aria-hidden="true" className="size-4" />
-            ) : user ? (
-              <UserRound aria-hidden="true" className="size-4" />
-            ) : (
-              <LogIn aria-hidden="true" className="size-4" />
-            )}
-            <span className="max-w-28 truncate">
-              {user
-                ? user.role === "admin"
-                  ? dictionary.nav.admin
-                  : user.fullName.split(" ")[0]
-                : dictionary.nav.login}
-            </span>
+            {accountLabel}
           </Link>
-
-          <button
-            type="button"
-            onClick={openCart}
-            className="relative grid size-11 place-items-center rounded-full bg-ink text-white transition-colors duration-200 hover:bg-dark active:scale-[0.97]"
-            aria-label={`${dictionary.cart.open} (${hydrated ? cartCount : 0})`}
-          >
-            <ShoppingBag aria-hidden="true" className="size-5" />
-            {hydrated && cartCount > 0 ? (
-              <span className="absolute -end-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold leading-5 text-white tabular">
-                {cartCount > 99 ? "99+" : cartCount}
+          {user?.role === "admin" ? (
+            <>
+              <span aria-hidden="true" className="text-line">
+                |
               </span>
-            ) : null}
-          </button>
-
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            className="grid size-11 place-items-center rounded-full text-ink transition-colors duration-200 hover:bg-stage lg:hidden"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            aria-label={menuOpen ? dictionary.common.close : dictionary.nav.menu}
-          >
-            {menuOpen ? (
-              <X aria-hidden="true" className="size-5" />
-            ) : (
-              <Menu aria-hidden="true" className="size-5" />
-            )}
-          </button>
+              <Link
+                href={`/${locale}/admin`}
+                className="transition-colors duration-150 hover:text-charcoal"
+              >
+                {dictionary.nav.admin}
+              </Link>
+            </>
+          ) : null}
         </div>
       </div>
 
+      <header className="sticky top-0 z-40 rounded-none bg-canvas nav-inset-hairline">
+        <div className="mx-auto flex h-[60px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+          <Link
+            href={`/${locale}`}
+            className="flex shrink-0 items-center gap-2.5"
+            aria-label={dictionary.brand.latin}
+          >
+            <Image
+              src="/brand/crest.svg"
+              alt=""
+              width={32}
+              height={32}
+              className="size-8"
+              priority
+            />
+            <span className="flex flex-col leading-none">
+              <span className="font-latin text-base font-bold tracking-tight text-ink">
+                {dictionary.brand.latin}
+              </span>
+              {dictionary.brand.name !== dictionary.brand.latin ? (
+                <span className="mt-1 text-[10px] font-medium text-muted">
+                  {dictionary.brand.name}
+                </span>
+              ) : null}
+            </span>
+          </Link>
+
+          <nav aria-label={dictionary.nav.menu} className="hidden items-center gap-7 lg:flex">
+            {navItems.map((item) => {
+              const isActive = item.matchExact && pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "inline-flex h-[60px] items-center border-b-2 text-base font-medium text-ink transition-colors duration-150",
+                    isActive ? "border-ink" : "border-transparent hover:border-ink",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <form
+              onSubmit={handleSearchSubmit}
+              role="search"
+              className="hidden h-10 w-44 items-center rounded-[24px] bg-stage px-3.5 transition-all duration-150 focus-within:w-60 focus-within:ring-2 focus-within:ring-ink md:flex lg:w-52"
+            >
+              <Search aria-hidden="true" className="size-4 shrink-0 text-ink" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder={dictionary.nav.searchPlaceholder}
+                aria-label={dictionary.nav.search}
+                className="ms-2 w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
+              />
+            </form>
+
+            <button
+              type="button"
+              onClick={openCart}
+              className="press-tactile relative grid size-10 place-items-center rounded-full text-ink hover:bg-stage"
+              aria-label={`${dictionary.cart.open} (${hydrated ? cartCount : 0})`}
+            >
+              <ShoppingBag aria-hidden="true" className="size-5" />
+              {hydrated && cartCount > 0 ? (
+                <span className="absolute -end-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-ink px-1 text-[10px] font-bold leading-none text-white tabular">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              ) : null}
+            </button>
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              className="grid size-10 place-items-center rounded-full text-ink transition-colors duration-150 hover:bg-stage lg:hidden"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              aria-label={menuOpen ? dictionary.common.close : dictionary.nav.menu}
+            >
+              {menuOpen ? (
+                <X aria-hidden="true" className="size-5" />
+              ) : (
+                <Menu aria-hidden="true" className="size-5" />
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
       {menuOpen ? (
-        <div className="fixed inset-0 top-[72px] z-40 lg:hidden">
+        <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="absolute inset-0 bg-ink/35 backdrop-blur-[1px]"
+            className="absolute inset-0 bg-ink/40"
             aria-hidden="true"
             onClick={() => setMenuOpen(false)}
           />
           <div
             ref={menuRef}
             id="mobile-menu"
-            className="absolute inset-x-4 top-3 rounded-2xl border border-line bg-canvas p-5 shadow-lift"
+            role="dialog"
+            aria-modal="true"
+            aria-label={dictionary.nav.menu}
+            className="fixed inset-y-0 end-0 flex w-full max-w-sm flex-col overflow-y-auto rounded-none border-s border-line bg-canvas p-6"
           >
-            <nav aria-label={dictionary.nav.menu} className="space-y-1">
+            <div className="flex items-center justify-between gap-4">
+              <span className="font-latin text-base font-bold text-ink">
+                {dictionary.brand.latin}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label={dictionary.common.close}
+                className="grid size-10 place-items-center rounded-full text-ink transition-colors duration-150 hover:bg-stage"
+              >
+                <X aria-hidden="true" className="size-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSearchSubmit}
+              role="search"
+              className="mt-5 flex h-11 items-center rounded-[24px] bg-stage px-4 focus-within:ring-2 focus-within:ring-ink"
+            >
+              <Search aria-hidden="true" className="size-4 shrink-0 text-ink" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder={dictionary.nav.searchPlaceholder}
+                aria-label={dictionary.nav.search}
+                className="ms-2.5 w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
+              />
+            </form>
+
+            <nav aria-label={dictionary.nav.menu} className="mt-6">
               {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  className="block rounded-xl px-3 py-3 text-base font-semibold text-ink transition-colors duration-200 hover:bg-stage"
+                  className="block border-b border-hairline-soft py-4 text-lg font-medium text-ink transition-colors duration-150 hover:text-charcoal"
                 >
                   {item.label}
                 </Link>
               ))}
+            </nav>
+
+            <div className="mt-6 space-y-3 text-sm font-medium text-ink">
+              <Link
+                href={`/${locale}/track`}
+                onClick={() => setMenuOpen(false)}
+                className="block py-1.5 hover:text-charcoal"
+              >
+                {dictionary.nav.track}
+              </Link>
               <Link
                 href={accountHref}
                 onClick={() => setMenuOpen(false)}
-                className="block rounded-xl px-3 py-3 text-base font-semibold text-ink transition-colors duration-200 hover:bg-stage"
+                className="block py-1.5 hover:text-charcoal"
               >
                 {user ? dictionary.nav.account : dictionary.nav.login}
               </Link>
-            </nav>
+              {user?.role === "admin" ? (
+                <Link
+                  href={`/${locale}/admin`}
+                  onClick={() => setMenuOpen(false)}
+                  className="block py-1.5 hover:text-charcoal"
+                >
+                  {dictionary.nav.admin}
+                </Link>
+              ) : null}
+            </div>
           </div>
         </div>
       ) : null}
-    </header>
+    </>
   );
 }

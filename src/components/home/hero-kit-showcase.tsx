@@ -6,7 +6,6 @@ import Link from "next/link";
 import { getClub } from "@/lib/catalog/clubs";
 import { ClubCrest } from "@/components/club-crest";
 import { buttonStyles } from "@/components/ui/button";
-import { formatKurus } from "@/lib/business/pricing";
 import { cn } from "@/lib/utils/cn";
 import type { Locale } from "@/lib/i18n/config";
 
@@ -16,6 +15,7 @@ export type HeroKitItem = {
   clubName: string;
   kitLabel: string;
   image: string;
+  campaignImage: string;
   fanPrice: number;
   playerPrice: number;
 };
@@ -27,18 +27,14 @@ type HeroKitShowcaseProps = {
     title: string;
     subtitle: string;
     cta: string;
-    secondaryCta: string;
     switcherLabel: string;
     viewKit: string;
-    fanLabel: string;
-    playerLabel: string;
   };
 };
 
 /**
- * The single bold moment of the storefront: a quiet studio stage where the
- * selected club's photorealistic jersey cross-fades into place. Interaction is
- * a four-crest rail, never a carousel with arrows or auto-play.
+ * Full-bleed dark editorial campaign billboard with interactive 4-club crest
+ * switcher and high-contrast lockup anchored bottom-start.
  */
 export function HeroKitShowcase({ locale, items, copy }: HeroKitShowcaseProps) {
   const [active, setActive] = useState(0);
@@ -46,34 +42,55 @@ export function HeroKitShowcase({ locale, items, copy }: HeroKitShowcaseProps) {
   if (!current) return null;
 
   return (
-    <section className="border-b border-line">
-      <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 pt-12 pb-12 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-14 lg:py-12">
-        <div className="max-w-xl">
-          <h1 className="text-display font-extrabold text-ink">{copy.title}</h1>
-          <p className="mt-6 max-w-lg text-pretty text-base leading-8 text-muted">
-            {copy.subtitle}
-          </p>
+    <section className="relative flex min-h-[72vh] w-full items-end overflow-hidden rounded-none bg-ink text-white lg:min-h-[82vh]">
+      <div className="pointer-events-none absolute inset-y-0 end-0 w-full [mask-image:radial-gradient(ellipse_75%_80%_at_50%_46%,black_55%,transparent_98%)] lg:w-[60%]">
+        {items.map((item, index) => (
+          <Image
+            key={item.productSlug}
+            src={item.campaignImage}
+            alt={index === active ? `${item.clubName} ${item.kitLabel}` : ""}
+            fill
+            priority={index === 0}
+            sizes="(max-width: 1024px) 100vw, 60vw"
+            aria-hidden={index === active ? undefined : true}
+            className={cn(
+              "object-contain object-top pt-4 transition-opacity duration-300 lg:object-center lg:pt-0 motion-reduce:transition-none",
+              index === active ? "opacity-100" : "opacity-0",
+            )}
+          />
+        ))}
+      </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href={`/${locale}/shop`} className={buttonStyles({ size: "lg" })}>
+      <div
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-transparent lg:via-ink/20"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-6 sm:py-14 lg:px-10 lg:py-16">
+        <div className="max-w-xl">
+          <h1 className="display-campaign text-white">{copy.title}</h1>
+          <p className="mt-4 max-w-lg text-base leading-relaxed text-white/80">{copy.subtitle}</p>
+
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link href={`/${locale}/shop`} className={buttonStyles({ variant: "onImage", size: "lg" })}>
               {copy.cta}
             </Link>
             <Link
-              href={`/${locale}/track`}
-              className={buttonStyles({ variant: "secondary", size: "lg" })}
+              href={`/${locale}/product/${current.productSlug}`}
+              className="press-tactile inline-flex h-12 items-center justify-center rounded-full border border-white/35 bg-white/10 px-6 text-[15px] font-medium text-white hover:border-white hover:bg-white/20"
             >
-              {copy.secondaryCta}
+              {copy.viewKit}
             </Link>
           </div>
 
-          <div className="mt-10">
-            <p id="hero-kit-switcher" className="text-xs font-semibold text-muted">
+          <div className="mt-8">
+            <p id="hero-kit-switcher" className="mb-2.5 text-xs font-medium text-stone">
               {copy.switcherLabel}
             </p>
             <div
               role="group"
               aria-labelledby="hero-kit-switcher"
-              className="mt-3 flex flex-wrap items-center gap-2"
+              className="flex flex-wrap items-center gap-2"
             >
               {items.map((item, index) => {
                 const club = getClub(item.clubSlug);
@@ -85,78 +102,20 @@ export function HeroKitShowcase({ locale, items, copy }: HeroKitShowcaseProps) {
                     onClick={() => setActive(index)}
                     aria-pressed={selected}
                     className={cn(
-                      "grid size-14 place-items-center rounded-2xl border p-2 transition-[background-color,border-color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100",
+                      "press-tactile inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium",
                       selected
-                        ? "border-ink bg-surface shadow-card"
-                        : "border-transparent bg-surface/60 hover:border-line hover:bg-surface",
+                        ? "bg-canvas text-ink"
+                        : "bg-white/10 text-white hover:bg-white/20",
                     )}
                   >
-                    {club ? (
-                      <ClubCrest club={club} size={40} decorative />
-                    ) : (
-                      <span className="text-[10px] font-semibold text-muted">{item.clubName}</span>
-                    )}
-                    <span className="sr-only">{item.clubName}</span>
+                    {club ? <ClubCrest club={club} size={24} decorative /> : null}
+                    <span className="hidden sm:inline">{item.clubName}</span>
+                    <span className="sr-only sm:hidden">{item.clubName}</span>
                   </button>
                 );
               })}
             </div>
           </div>
-        </div>
-
-        <div className="mx-auto w-full max-w-[460px] lg:ms-auto lg:me-0">
-          <div className="studio-frame relative aspect-[3/4] overflow-hidden rounded-[1.75rem]">
-            {items.map((item, index) => (
-              <Image
-                key={item.productSlug}
-                src={item.image}
-                alt={index === active ? `${item.clubName} ${item.kitLabel}` : ""}
-                fill
-                priority={index === 0}
-                sizes="(max-width: 1024px) 100vw, 48vw"
-                aria-hidden={index === active ? undefined : true}
-                className={cn(
-                  "object-cover transition-opacity duration-[220ms] motion-reduce:transition-none",
-                  index === active ? "opacity-100" : "opacity-0",
-                )}
-                style={{ transitionTimingFunction: "cubic-bezier(0.32, 0.72, 0, 1)" }}
-              />
-            ))}
-          </div>
-
-          <Link
-            href={`/${locale}/product/${current.productSlug}`}
-            className="mt-4 flex items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-3.5 transition-colors duration-200 hover:border-ink"
-          >
-            {getClub(current.clubSlug) ? (
-              <ClubCrest club={getClub(current.clubSlug)!} size={40} decorative />
-            ) : null}
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="truncate text-sm font-semibold text-ink">{current.clubName}</span>
-                <span className="rounded-full bg-stage px-2 py-0.5 text-[11px] font-medium text-muted">
-                  {current.kitLabel}
-                </span>
-              </div>
-              <div className="mt-1.5 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-xs text-muted">
-                <span>
-                  {copy.fanLabel}{" "}
-                  <span className="font-semibold tabular text-ink">
-                    {formatKurus(locale, current.fanPrice)}
-                  </span>
-                </span>
-                <span>
-                  {copy.playerLabel}{" "}
-                  <span className="font-semibold tabular text-ink">
-                    {formatKurus(locale, current.playerPrice)}
-                  </span>
-                </span>
-              </div>
-            </div>
-            <span className="hidden shrink-0 text-xs font-semibold text-accent sm:block">
-              {copy.viewKit}
-            </span>
-          </Link>
         </div>
       </div>
     </section>
