@@ -3,12 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { ClubRail } from "@/components/home/club-rail";
-import { HeroKitShowcase, type HeroKitItem } from "@/components/home/hero-kit-showcase";
+import { HeritageEditorialBanner } from "@/components/home/heritage-editorial-banner";
+import { HeroKitShowcase } from "@/components/home/hero-kit-showcase";
 import { ProductCard } from "@/components/product-card";
 import { buttonStyles } from "@/components/ui/button";
-import { getFeaturedProducts, getProduct, lowestPrice } from "@/lib/catalog/products";
-import { getClub, CLUBS } from "@/lib/catalog/clubs";
-import { kitLabel, versionLabel } from "@/lib/catalog/labels";
+import { getFeaturedProducts } from "@/lib/catalog/products";
+import { CLUBS } from "@/lib/catalog/clubs";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 
@@ -26,13 +26,6 @@ export async function generateMetadata({ params }: HomePageProps): Promise<Metad
   };
 }
 
-const HERO_CLUB_SLOTS = [
-  { slug: "real-madrid-home", campaignImage: "/campaigns/campaign-men.webp" },
-  { slug: "barcelona-home", campaignImage: "/campaigns/campaign-women.webp" },
-  { slug: "atletico-madrid-home", campaignImage: "/campaigns/campaign-kids.webp" },
-  { slug: "real-betis-home", campaignImage: "/campaigns/campaign-fan.webp" },
-] as const;
-
 const AUDIENCE_TILES = [
   { key: "men", image: "/campaigns/campaign-men.webp" },
   { key: "women", image: "/campaigns/campaign-women.webp" },
@@ -45,24 +38,6 @@ export default async function HomePage({ params }: HomePageProps) {
   const normalized = locale as Locale;
   const dictionary = getDictionary(normalized);
   const featured = getFeaturedProducts().slice(0, 6);
-
-  const heroItems: HeroKitItem[] = HERO_CLUB_SLOTS.flatMap((slot) => {
-    const product = getProduct(slot.slug);
-    if (!product) return [];
-    const club = getClub(product.clubSlug);
-    return [
-      {
-        productSlug: product.slug,
-        clubSlug: product.clubSlug,
-        clubName: club ? club.name[normalized] : product.name[normalized],
-        kitLabel: kitLabel(dictionary, product.kit),
-        image: product.image,
-        campaignImage: slot.campaignImage,
-        fanPrice: lowestPrice(product, "fan"),
-        playerPrice: lowestPrice(product, "player"),
-      },
-    ];
-  });
 
   const editorialTiles = [
     {
@@ -108,14 +83,12 @@ export default async function HomePage({ params }: HomePageProps) {
     <div className="space-y-12 md:space-y-16">
       <HeroKitShowcase
         locale={normalized}
-        items={heroItems}
         copy={{
+          kicker: dictionary.home.heroKicker,
           title: dictionary.home.title,
           subtitle: dictionary.home.subtitle,
           cta: dictionary.home.cta,
-          switcherLabel: dictionary.home.kitSwitcherLabel,
-          viewKit: dictionary.home.viewKit,
-          playerLabel: versionLabel(dictionary, "player"),
+          priceLink: dictionary.home.priceLink,
         }}
       />
 
@@ -179,6 +152,19 @@ export default async function HomePage({ params }: HomePageProps) {
           ))}
         </div>
       </section>
+
+      <HeritageEditorialBanner
+        locale={normalized}
+        clubs={CLUBS}
+        copy={{
+          kicker: dictionary.home.heritageKicker,
+          title: dictionary.home.heritageTitle,
+          body: dictionary.home.heritageBody,
+          cta: dictionary.home.heritageCta,
+          secondaryCta: dictionary.home.heritageSecondaryCta,
+          moreClubs: dictionary.home.heritageMoreClubs,
+        }}
+      />
 
       <section className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">

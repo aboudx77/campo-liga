@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, CreditCard, Lock, ShoppingBag, Wallet } from "lucide-react";
 import { JerseyImage } from "@/components/jersey-image";
 import { Alert } from "@/components/ui/alert";
-import { Button, buttonStyles } from "@/components/ui/button";
+import { AsyncButton } from "@/components/ui/async-button";
+import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { Progress } from "@/components/ui/progress";
+import { RollingNumber } from "@/components/ui/rolling-number";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils/cn";
 import { formatKurus } from "@/lib/business/pricing";
 import {
   getFreeShippingProgress,
@@ -95,6 +98,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
   });
   const [saveAddress, setSaveAddress] = useState(true);
   const [errors, setErrors] = useState<Partial<Record<keyof CustomerDetails, string>>>({});
+  const [shakeFields, setShakeFields] = useState<Partial<Record<keyof CustomerDetails, boolean>>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [conflict, setConflict] = useState<{ sku: string; available: number } | null>(null);
   const [pending, setPending] = useState(false);
@@ -127,7 +131,30 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
     if (customer.district.trim().length < 2) next.district = dictionary.checkout.addressRequired;
     if (customer.addressLine.trim().length < 5) next.addressLine = dictionary.checkout.addressRequired;
     setErrors(next);
-    return Object.keys(next).length === 0;
+
+    const invalidKeys = Object.keys(next) as (keyof CustomerDetails)[];
+    if (invalidKeys.length > 0) {
+      const shaking: Partial<Record<keyof CustomerDetails, boolean>> = {};
+      for (const key of invalidKeys) shaking[key] = true;
+      setShakeFields({});
+      window.requestAnimationFrame(() => setShakeFields(shaking));
+      window.setTimeout(() => setShakeFields({}), 400);
+
+      const fieldIds: Partial<Record<keyof CustomerDetails, string>> = {
+        fullName: "co-name",
+        phone: "co-phone",
+        email: "co-email",
+        city: "co-city",
+        district: "co-district",
+        addressLine: "co-address",
+      };
+      const firstKey = invalidKeys[0];
+      const firstId = firstKey ? fieldIds[firstKey] : undefined;
+      if (firstId) document.getElementById(firstId)?.focus();
+      return false;
+    }
+
+    return true;
   };
 
   const submit = async (event: FormEvent) => {
@@ -342,15 +369,17 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
               </Alert>
             ) : null}
 
-            <Button
+            <AsyncButton
               size="lg"
               className="mt-6 w-full"
               onClick={confirmMockPayment}
-              disabled={confirming || expired}
+              pending={confirming}
+              pendingLabel={dictionary.checkout.processing}
+              disabled={expired}
             >
               <Lock aria-hidden="true" className="size-4" />
-              {confirming ? dictionary.checkout.processing : dictionary.checkout.demoPayButton}
-            </Button>
+              {dictionary.checkout.demoPayButton}
+            </AsyncButton>
             <p className="mt-3 text-center text-xs leading-5 text-muted">
               {dictionary.checkout.mockNotice}
             </p>
@@ -387,6 +416,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                   htmlFor="co-name"
                   required
                   error={errors.fullName}
+                  className={cn(shakeFields.fullName && "animate-error-shake")}
                 >
                   <Input
                     id="co-name"
@@ -396,7 +426,13 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                     required
                   />
                 </Field>
-                <Field label={dictionary.checkout.phone} htmlFor="co-phone" required error={errors.phone}>
+                <Field
+                  label={dictionary.checkout.phone}
+                  htmlFor="co-phone"
+                  required
+                  error={errors.phone}
+                  className={cn(shakeFields.phone && "animate-error-shake")}
+                >
                   <Input
                     id="co-phone"
                     type="tel"
@@ -414,7 +450,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                   htmlFor="co-email"
                   required
                   error={errors.email}
-                  className="sm:col-span-2"
+                  className={cn("sm:col-span-2", shakeFields.email && "animate-error-shake")}
                 >
                   <Input
                     id="co-email"
@@ -433,7 +469,13 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
             <section className="rounded-none border-t border-line bg-canvas pt-8">
               <h2 className="text-lg font-medium text-ink">{dictionary.checkout.shippingTitle}</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                <Field label={dictionary.checkout.city} htmlFor="co-city" required error={errors.city}>
+                <Field
+                  label={dictionary.checkout.city}
+                  htmlFor="co-city"
+                  required
+                  error={errors.city}
+                  className={cn(shakeFields.city && "animate-error-shake")}
+                >
                   <Input
                     id="co-city"
                     value={customer.city}
@@ -447,6 +489,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                   htmlFor="co-district"
                   required
                   error={errors.district}
+                  className={cn(shakeFields.district && "animate-error-shake")}
                 >
                   <Input
                     id="co-district"
@@ -461,7 +504,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                   htmlFor="co-address"
                   required
                   error={errors.addressLine}
-                  className="sm:col-span-2"
+                  className={cn("sm:col-span-2", shakeFields.addressLine && "animate-error-shake")}
                 >
                   <Input
                     id="co-address"
@@ -529,9 +572,15 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
               </p>
             </section>
 
-            <Button type="submit" size="lg" className="w-full" disabled={pending}>
-              {pending ? dictionary.checkout.processing : dictionary.checkout.placeOrder}
-            </Button>
+            <AsyncButton
+              type="submit"
+              size="lg"
+              className="w-full"
+              pending={pending}
+              pendingLabel={dictionary.checkout.processing}
+            >
+              {dictionary.checkout.placeOrder}
+            </AsyncButton>
           </form>
         )}
       </div>
@@ -582,7 +631,12 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
           <dl className="mt-5 space-y-2.5 text-sm">
             <div className="flex items-center justify-between">
               <dt className="text-muted">{dictionary.checkout.subtotal}</dt>
-              <dd className="font-medium tabular-nums text-ink">{formatKurus(locale, totals.subtotalKurus)}</dd>
+              <dd className="font-medium tabular-nums text-ink">
+                <RollingNumber
+                  value={totals.subtotalKurus}
+                  text={formatKurus(locale, totals.subtotalKurus)}
+                />
+              </dd>
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-muted">{dictionary.checkout.shipping}</dt>
@@ -592,7 +646,12 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
             </div>
             <div className="flex items-center justify-between border-t border-line pt-3 text-base">
               <dt className="font-medium text-ink">{dictionary.checkout.total}</dt>
-              <dd className="font-semibold tabular-nums text-ink">{formatKurus(locale, totals.totalKurus)}</dd>
+              <dd className="font-semibold tabular-nums text-ink">
+                <RollingNumber
+                  value={totals.totalKurus}
+                  text={formatKurus(locale, totals.totalKurus)}
+                />
+              </dd>
             </div>
           </dl>
           <p className="mt-2.5 text-xs text-muted">{dictionary.checkout.taxNote}</p>

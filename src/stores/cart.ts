@@ -10,7 +10,7 @@ export type CartStateItem = CartItem;
 type CartStore = {
   items: CartStateItem[];
   isOpen: boolean;
-  addItem: (item: CartStateItem) => void;
+  addItem: (item: CartStateItem, options?: { openDrawer?: boolean }) => void;
   removeItem: (sku: string) => void;
   setQuantity: (sku: string, quantity: number) => void;
   clearCart: () => void;
@@ -29,7 +29,7 @@ export const useCartStore = create<CartStore>()(
       items: [],
       isOpen: false,
 
-      addItem: (incoming) =>
+      addItem: (incoming, options) =>
         set((state) => {
           const existing = state.items.find((item) => item.sku === incoming.sku);
           const nextItems = existing
@@ -40,7 +40,10 @@ export const useCartStore = create<CartStore>()(
               )
             : [...state.items, { ...incoming, quantity: clampQuantity(incoming, incoming.quantity) }];
 
-          return { items: nextItems, isOpen: true };
+          return {
+            items: nextItems,
+            isOpen: options?.openDrawer ?? true,
+          };
         }),
 
       removeItem: (sku) =>

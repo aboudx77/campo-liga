@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CheckCircle2, PackageSearch, UserRound } from "lucide-react";
+import { PackageSearch, UserRound } from "lucide-react";
 import { ClearCartEffect } from "@/components/checkout/clear-cart-effect";
+import { SuccessCheckmark } from "@/components/checkout/success-checkmark";
 import { JerseyImage } from "@/components/jersey-image";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -57,7 +58,7 @@ export default async function CheckoutSuccessPage({ params, searchParams }: Succ
         <div className="flex flex-col items-start gap-4 border-b border-hairline-soft pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="flex items-center gap-3 text-h1 font-semibold text-ink">
-              <CheckCircle2 aria-hidden="true" className="size-8 shrink-0 text-success" />
+              <SuccessCheckmark />
               {dictionary.checkout.successTitle}
             </h1>
             <p className="mt-2 max-w-xl text-sm leading-6 text-muted">{dictionary.checkout.successBody}</p>

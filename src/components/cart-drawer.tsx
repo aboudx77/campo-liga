@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ShoppingBag, Trash2, X } from "lucide-react";
 import { JerseyImage } from "@/components/jersey-image";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +8,8 @@ import { buttonStyles } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Progress } from "@/components/ui/progress";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { RollingNumber } from "@/components/ui/rolling-number";
+import { MOTION_EASE_OUT, prefersReducedMotion } from "@/lib/motion";
 import { formatKurus } from "@/lib/business/pricing";
 import {
   getFreeShippingProgress,
@@ -30,6 +32,44 @@ export function CartDrawer({ locale }: { locale: Locale }) {
 
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  const rowRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const [removingSkus, setRemovingSkus] = useState<Record<string, boolean>>({});
+
+  const handleRemove = (sku: string) => {
+    if (removingSkus[sku]) return;
+    const row = rowRefs.current[sku];
+    if (!row || prefersReducedMotion()) {
+      removeItem(sku);
+      return;
+    }
+
+    setRemovingSkus((prev) => ({ ...prev, [sku]: true }));
+    const isRtl = document.documentElement.dir === "rtl";
+    const slideX = isRtl ? "-16px" : "16px";
+    const startHeight = row.getBoundingClientRect().height;
+    row.style.overflow = "hidden";
+
+    const anim = row.animate(
+      [
+        { opacity: 1, transform: "translateX(0)", height: `${startHeight}px`, paddingTop: "1rem", paddingBottom: "1rem" },
+        { opacity: 0, transform: `translateX(${slideX})`, height: "0px", paddingTop: "0px", paddingBottom: "0px" },
+      ],
+      {
+        duration: 200,
+        easing: MOTION_EASE_OUT,
+        fill: "forwards",
+      },
+    );
+
+    anim.onfinish = () => {
+      removeItem(sku);
+      setRemovingSkus((prev) => {
+        const next = { ...prev };
+        delete next[sku];
+        return next;
+      });
+    };
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -74,8 +114,6 @@ export function CartDrawer({ locale }: { locale: Locale }) {
     };
   }, [isOpen, closeCart]);
 
-  if (!isOpen) return null;
-
   const totals = getOrderTotals(
     items.map((item) => ({ priceKurus: item.priceKurus, quantity: item.quantity })),
   );
@@ -84,10 +122,16 @@ export function CartDrawer({ locale }: { locale: Locale }) {
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="fixed inset-0 z-50" role="presentation">
+    <div
+      className={cn("fixed inset-0 z-50", !isOpen && "pointer-events-none")}
+      role="presentation"
+      inert={!isOpen}
+      aria-hidden={!isOpen}
+    >
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-ink/45 backdrop-blur-[1px]"
+        data-open={isOpen}
+        className="cart-drawer-overlay absolute inset-0 bg-ink/45 backdrop-blur-[1px]"
         onPointerDown={closeCart}
       />
       <div
@@ -95,7 +139,8 @@ export function CartDrawer({ locale }: { locale: Locale }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-title"
-        className="absolute inset-y-0 end-0 flex h-full w-full max-w-md flex-col rounded-none border-s border-line bg-canvas"
+        data-open={isOpen}
+        className="cart-drawer-panel absolute inset-y-0 end-0 flex h-full w-full max-w-md flex-col rounded-none border-s border-line bg-canvas"
       >
         <div className="flex items-center justify-between gap-4 border-b border-hairline-soft px-5 py-4">
           <div className="flex items-center gap-3">
@@ -160,7 +205,13 @@ export function CartDrawer({ locale }: { locale: Locale }) {
               {items.map((item) => {
                 const name = locale === "ar" ? item.nameAr : item.nameTr;
                 return (
-                  <li key={item.sku} className="flex gap-3.5 py-4">
+                  <li
+                    key={item.sku}
+                    ref={(el) => {
+                      rowRefs.current[item.sku] = el;
+                    }}
+                    className="flex gap-3.5 py-4"
+                  >
                     <a
                       href={`/${locale}/product/${item.productSlug}`}
                       onClick={closeCart}
@@ -184,9 +235,10 @@ export function CartDrawer({ locale }: { locale: Locale }) {
                         </a>
                         <button
                           type="button"
-                          onClick={() => removeItem(item.sku)}
+                          onClick={() => handleRemove(item.sku)}
+                          disabled={Boolean(removingSkus[item.sku])}
                           aria-label={`${dictionary.cart.remove} ${name}`}
-                          className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-stage hover:text-sale"
+                          className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-stage hover:text-sale active:scale-[0.96] motion-reduce:active:scale-100"
                         >
                           <Trash2 aria-hidden="true" className="size-4" />
                         </button>
@@ -218,7 +270,10 @@ export function CartDrawer({ locale }: { locale: Locale }) {
                 <div className="flex items-center justify-between">
                   <dt className="text-muted">{dictionary.cart.subtotal}</dt>
                   <dd className="font-medium tabular-nums text-ink">
-                    {formatKurus(locale, totals.subtotalKurus)}
+                    <RollingNumber
+                      value={totals.subtotalKurus}
+                      text={formatKurus(locale, totals.subtotalKurus)}
+                    />
                   </dd>
                 </div>
                 <div className="flex items-center justify-between">
@@ -232,7 +287,11 @@ export function CartDrawer({ locale }: { locale: Locale }) {
                 <div className="flex items-center justify-between border-t border-hairline-soft pt-3 text-base">
                   <dt className="font-medium text-ink">{dictionary.cart.total}</dt>
                   <dd className="font-semibold tabular-nums text-ink">
-                    {formatKurus(locale, totals.totalKurus)}
+                    <RollingNumber
+                      value={totals.totalKurus}
+                      text={formatKurus(locale, totals.totalKurus)}
+                      announce
+                    />
                   </dd>
                 </div>
               </dl>

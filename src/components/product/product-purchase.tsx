@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, ShoppingBag, Truck } from "lucide-react";
@@ -9,6 +9,8 @@ import { JerseyImage } from "@/components/jersey-image";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { RollingNumber } from "@/components/ui/rolling-number";
+import { flyToCart } from "@/lib/motion";
 import { getClub } from "@/lib/catalog/clubs";
 import { categoryLabel, kitLabel, versionLabel } from "@/lib/catalog/labels";
 import { getClubProducts } from "@/lib/catalog/products";
@@ -60,6 +62,7 @@ export function ProductPurchase({
 }: ProductPurchaseProps) {
   const router = useRouter();
   const addItem = useCartStore((state) => state.addItem);
+  const openCart = useCartStore((state) => state.openCart);
   const club = getClub(product.clubSlug);
   const clubKits = getClubProducts(product.clubSlug);
 
@@ -69,6 +72,13 @@ export function ProductPurchase({
   const [quantity, setQuantity] = useState(1);
   const [stock, setStock] = useState<Record<string, number>>(initialStock);
   const [addedSku, setAddedSku] = useState<string | null>(null);
+  const [justAdded, setJustAdded] = useState(false);
+  const imageStageRef = useRef<HTMLDivElement>(null);
+  const addedTimerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    return () => window.clearTimeout(addedTimerRef.current);
+  }, []);
 
   useEffect(() => {
     const skus = product.variants.map((variant) => variant.sku);
@@ -136,9 +146,24 @@ export function ProductPurchase({
 
   const handleAdd = (goToCheckout = false) => {
     if (!cartItem || selectedAvailable <= 0) return;
-    addItem(cartItem);
     setAddedSku(cartItem.sku);
-    if (goToCheckout) router.push(`/${locale}/checkout`);
+
+    if (goToCheckout) {
+      addItem(cartItem, { openDrawer: false });
+      router.push(`/${locale}/checkout`);
+      return;
+    }
+
+    addItem(cartItem, { openDrawer: false });
+    setJustAdded(true);
+    window.clearTimeout(addedTimerRef.current);
+    addedTimerRef.current = window.setTimeout(() => setJustAdded(false), 1400);
+
+    flyToCart({
+      sourceEl: imageStageRef.current,
+      imageSrc: product.image,
+      onLand: () => openCart(),
+    });
   };
 
   return (
@@ -177,7 +202,7 @@ export function ProductPurchase({
             </nav>
           ) : null}
 
-          <div className="flex-1 overflow-hidden rounded-none bg-stage">
+          <div ref={imageStageRef} className="flex-1 overflow-hidden rounded-none bg-stage">
             <JerseyImage
               src={product.image}
               alt={product.name[locale]}
@@ -372,7 +397,11 @@ export function ProductPurchase({
           />
           <p className="text-sm text-muted">
             {dictionary.common.total}:{" "}
-            <span className="font-medium tabular text-ink">{formatKurus(locale, lineTotal)}</span>
+            <RollingNumber
+              value={lineTotal}
+              text={formatKurus(locale, lineTotal)}
+              className="font-medium text-ink"
+            />
           </p>
         </div>
 
@@ -384,7 +413,10 @@ export function ProductPurchase({
             onClick={() => handleAdd(false)}
             disabled={!size || selectedAvailable <= 0}
           >
-            <ShoppingBag aria-hidden="true" className="size-4" />
+            <span className="icon-swap" data-swapped={justAdded} aria-hidden="true">
+              <ShoppingBag className="icon-swap-current size-4" />
+              <Check className="icon-swap-next size-4" />
+            </span>
             {size ? dictionary.product.addToCart : dictionary.product.sizeRequired}
           </Button>
           <Button
@@ -440,63 +472,47 @@ export function ProductPurchase({
           ) : null}
         </div>
 
-        <div className="mt-8">
-          <details className="group rounded-none border-t border-line last:border-b">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
-              <span>{dictionary.product.sizeChartTitle}</span>
-              <ChevronDown
-                aria-hidden="true"
-                className="size-5 shrink-0 text-ink transition-transform duration-200 group-open:rotate-180"
-              />
-            </summary>
-            <div className="pb-5">
-              <table className="w-full text-start text-xs">
-                <thead>
-                  <tr className="border-b border-line text-muted">
-                    <th scope="col" className="pb-2 text-start font-medium">
-                      {dictionary.product.sizeChartSize}
-                    </th>
-                    <th scope="col" className="pb-2 text-start font-medium">
-                      {dictionary.product.sizeChartChest}
-                    </th>
-                    <th scope="col" className="pb-2 text-start font-medium">
-                      {category === "kids"
-                        ? dictionary.product.sizeChartAge
-                        : dictionary.product.sizeChartLength}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-hairline-soft">
-                  {sizes.map((item) => {
-                    const adult = ADULT_CHART[item];
-                    const kid = KIDS_CHART[item];
-                    return (
-                      <tr key={item}>
-                        <th scope="row" className="py-2.5 text-start font-medium text-ink">
-                          {item}
-                        </th>
-                        <td className="py-2.5 tabular text-muted">{adult?.chest ?? kid?.chest}</td>
-                        <td className="py-2.5 tabular text-muted">
-                          {category === "kids" ? kid?.age : adult?.length}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <p className="mt-3 text-xs leading-5 text-muted">{dictionary.product.sizeChartNote}</p>
-            </div>
-          </details>
+        <div className="mt-8 divide-y divide-line border-y border-line">
+          <ProductAccordion title={dictionary.product.sizeChartTitle}>
+            <table className="w-full text-start text-xs">
+              <thead>
+                <tr className="border-b border-line text-muted">
+                  <th scope="col" className="pb-2 text-start font-medium">
+                    {dictionary.product.sizeChartSize}
+                  </th>
+                  <th scope="col" className="pb-2 text-start font-medium">
+                    {dictionary.product.sizeChartChest}
+                  </th>
+                  <th scope="col" className="pb-2 text-start font-medium">
+                    {category === "kids"
+                      ? dictionary.product.sizeChartAge
+                      : dictionary.product.sizeChartLength}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-hairline-soft">
+                {sizes.map((item) => {
+                  const adult = ADULT_CHART[item];
+                  const kid = KIDS_CHART[item];
+                  return (
+                    <tr key={item}>
+                      <th scope="row" className="py-2.5 text-start font-medium text-ink">
+                        {item}
+                      </th>
+                      <td className="py-2.5 tabular text-muted">{adult?.chest ?? kid?.chest}</td>
+                      <td className="py-2.5 tabular text-muted">
+                        {category === "kids" ? kid?.age : adult?.length}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <p className="mt-3 text-xs leading-5 text-muted">{dictionary.product.sizeChartNote}</p>
+          </ProductAccordion>
 
-          <details className="group rounded-none border-t border-line last:border-b">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
-              <span>{dictionary.product.detailsTitle}</span>
-              <ChevronDown
-                aria-hidden="true"
-                className="size-5 shrink-0 text-ink transition-transform duration-200 group-open:rotate-180"
-              />
-            </summary>
-            <div className="space-y-3 pb-5 text-sm leading-6 text-muted">
+          <ProductAccordion title={dictionary.product.detailsTitle}>
+            <div className="space-y-3 text-sm leading-6 text-muted">
               <p>{dictionary.product.detailsBody}</p>
               <dl className="grid grid-cols-2 gap-3 border-t border-hairline-soft pt-3 text-xs">
                 <div>
@@ -509,32 +525,47 @@ export function ProductPurchase({
                 </div>
               </dl>
             </div>
-          </details>
+          </ProductAccordion>
 
-          <details className="group rounded-none border-t border-line last:border-b">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
-              <span>{dictionary.product.shippingTitle}</span>
-              <ChevronDown
-                aria-hidden="true"
-                className="size-5 shrink-0 text-ink transition-transform duration-200 group-open:rotate-180"
-              />
-            </summary>
-            <div className="space-y-2 pb-5 text-sm leading-6 text-muted">
+          <ProductAccordion title={dictionary.product.shippingTitle}>
+            <div className="space-y-2 text-sm leading-6 text-muted">
               <p>{dictionary.product.shippingBody}</p>
               <p>{dictionary.product.returnsBody}</p>
             </div>
-          </details>
+          </ProductAccordion>
 
-          <details className="group rounded-none border-t border-line last:border-b">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
-              <span>{dictionary.product.careTitle}</span>
-              <ChevronDown
-                aria-hidden="true"
-                className="size-5 shrink-0 text-ink transition-transform duration-200 group-open:rotate-180"
-              />
-            </summary>
-            <p className="pb-5 text-sm leading-6 text-muted">{dictionary.product.careBody}</p>
-          </details>
+          <ProductAccordion title={dictionary.product.careTitle}>
+            <p className="text-sm leading-6 text-muted">{dictionary.product.careBody}</p>
+          </ProductAccordion>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ProductAccordion({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((current) => !current)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-4 py-5 text-start text-base font-medium text-ink transition-colors duration-150 hover:text-charcoal"
+      >
+        <span>{title}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            "size-5 shrink-0 text-ink transition-transform duration-200 ease-out",
+            open && "rotate-180",
+          )}
+        />
+      </button>
+      <div className="expander-grid" data-open={open}>
+        <div className="expander-inner">
+          <div className="pb-5">{children}</div>
         </div>
       </div>
     </div>
