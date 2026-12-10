@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assertSameOrigin } from "@/lib/api/csrf";
 import { clientKey, rateLimit, tooManyRequests } from "@/lib/api/rate-limit";
 import { apiError, apiJson } from "@/lib/api/responses";
 import { register } from "@/lib/services/local/auth";
@@ -11,6 +12,9 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const csrfBlocked = assertSameOrigin(request);
+    if (csrfBlocked) return csrfBlocked;
+
     const limited = rateLimit(`register:${clientKey(request)}`, 8, 10 * 60 * 1000);
     if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
 

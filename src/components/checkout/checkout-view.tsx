@@ -45,7 +45,30 @@ type CheckoutResponse = {
   order: PendingOrder;
 };
 
-const SAVED_ADDRESS_KEY = "campo-liga-saved-address";
+const SAVED_ADDRESS_KEY_PREFIX = "campo-liga-saved-address";
+const LEGACY_SAVED_ADDRESS_KEY = "campo-liga-saved-address";
+
+/** Saved addresses are namespaced per account so they never leak between users. */
+function savedAddressKey(userId: string): string {
+  return `${SAVED_ADDRESS_KEY_PREFIX}:${userId}`;
+}
+
+function readSavedAddress(userId: string): Partial<CustomerDetails> | null {
+  try {
+    // Drop the legacy unscoped key written by earlier builds.
+    window.localStorage.removeItem(LEGACY_SAVED_ADDRESS_KEY);
+    const saved = window.localStorage.getItem(savedAddressKey(userId));
+    if (!saved) return null;
+    return JSON.parse(saved) as Partial<CustomerDetails>;
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedAddress(userId: string, customer: CustomerDetails): void {
+  window.localStorage.removeItem(LEGACY_SAVED_ADDRESS_KEY);
+  window.localStorage.setItem(savedAddressKey(userId), JSON.stringify(customer));
+}
 
 export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProps) {
   const dictionary = getDictionary(locale);
@@ -61,19 +84,14 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
       fullName: initialCustomer.fullName || user.fullName,
     };
     if (typeof window === "undefined") return base;
-    try {
-      const saved = window.localStorage.getItem(SAVED_ADDRESS_KEY);
-      if (!saved) return base;
-      const parsed = JSON.parse(saved) as Partial<CustomerDetails>;
-      return {
-        ...base,
-        ...parsed,
-        fullName: base.fullName || parsed.fullName || "",
-        email: base.email || parsed.email || "",
-      };
-    } catch {
-      return base;
-    }
+    const parsed = readSavedAddress(user.id);
+    if (!parsed) return base;
+    return {
+      ...base,
+      ...parsed,
+      fullName: base.fullName || parsed.fullName || "",
+      email: base.email || parsed.email || "",
+    };
   });
   const [saveAddress, setSaveAddress] = useState(true);
   const [errors, setErrors] = useState<Partial<Record<keyof CustomerDetails, string>>>({});
@@ -216,7 +234,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
 
       if (saveAddress) {
         try {
-          window.localStorage.setItem(SAVED_ADDRESS_KEY, JSON.stringify(customer));
+          writeSavedAddress(user.id, customer);
         } catch {
           // Storage can be unavailable in private mode; checkout still succeeds.
         }

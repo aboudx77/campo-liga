@@ -25,6 +25,16 @@ export function SignOutButton({
     setPending(true);
     try {
       await fetch("/api/auth/logout", { method: "POST" });
+      try {
+        for (let index = window.localStorage.length - 1; index >= 0; index -= 1) {
+          const key = window.localStorage.key(index);
+          if (key?.startsWith("campo-liga-saved-address")) {
+            window.localStorage.removeItem(key);
+          }
+        }
+      } catch {
+        // Storage may be unavailable; signing out must still proceed.
+      }
       router.push(`/${locale}`);
       router.refresh();
     } finally {

@@ -1,3 +1,4 @@
+import { ZodError } from "zod";
 import { CommerceError, StockConflictError } from "@/lib/services/errors";
 
 const STATUS_BY_CODE: Record<string, number> = {
@@ -34,6 +35,14 @@ export function apiError(error: unknown): Response {
     return Response.json(
       { error: { code: error.code, message: error.message } },
       { status: STATUS_BY_CODE[error.code] ?? 400 },
+    );
+  }
+
+  // Client payload problems are 400s, not server faults — no 500 stack trace.
+  if (error instanceof ZodError) {
+    return Response.json(
+      { error: { code: "VALIDATION", message: "Invalid request payload." } },
+      { status: 400 },
     );
   }
 

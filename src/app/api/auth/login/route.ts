@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isDemoModeEnabled } from "@/lib/auth/demo-mode";
+import { assertSameOrigin } from "@/lib/api/csrf";
 import { clientKey, rateLimit, tooManyRequests } from "@/lib/api/rate-limit";
 import { apiError, apiJson } from "@/lib/api/responses";
 import { demoLogin, login } from "@/lib/services/local/auth";
@@ -18,6 +19,9 @@ const DEMO_DISABLED_BODY = {
 
 export async function POST(request: Request) {
   try {
+    const csrfBlocked = assertSameOrigin(request);
+    if (csrfBlocked) return csrfBlocked;
+
     const limited = rateLimit(`login:${clientKey(request)}`, 10, 5 * 60 * 1000);
     if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
 

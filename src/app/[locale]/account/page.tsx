@@ -13,7 +13,7 @@ import { formatDate } from "@/lib/i18n/format";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { getCurrentUser } from "@/lib/services/local/auth";
-import { listOrdersForUser } from "@/lib/services/local/store";
+import { getCustomerAddress, listOrdersForUser } from "@/lib/services/local/store";
 
 type AccountPageProps = {
   params: Promise<{ locale: string }>;
@@ -50,6 +50,7 @@ export default async function AccountPage({ params }: AccountPageProps) {
   const dictionary = getDictionary(locale);
   const orders = listOrdersForUser(user.id);
   const latest = orders[0];
+  const savedAddress = getCustomerAddress(user.id) ?? latest?.customer ?? null;
   const activeCount = orders.filter((order) =>
     ["pending_payment", "confirmed", "processing", "shipped", "in_transit"].includes(order.status),
   ).length;
@@ -100,20 +101,20 @@ export default async function AccountPage({ params }: AccountPageProps) {
             </p>
           </div>
 
-          {latest ? (
+          {savedAddress ? (
             <div className="rounded-2xl border border-line bg-surface p-5">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <MapPin aria-hidden="true" className="size-4 text-accent" />
                 {dictionary.account.defaultAddress}
               </h2>
               <address className="mt-3 space-y-0.5 text-[11px] not-italic leading-6 text-muted">
-                <p className="font-semibold text-ink">{latest.customer.fullName}</p>
-                <p>{latest.customer.addressLine}</p>
+                <p className="font-semibold text-ink">{savedAddress.fullName}</p>
+                <p>{savedAddress.addressLine}</p>
                 <p>
-                  {latest.customer.district}, {latest.customer.city}
-                  {latest.customer.postalCode ? ` ${latest.customer.postalCode}` : ""}
+                  {savedAddress.district}, {savedAddress.city}
+                  {savedAddress.postalCode ? ` ${savedAddress.postalCode}` : ""}
                 </p>
-                <p>{latest.customer.phone}</p>
+                <p>{savedAddress.phone}</p>
               </address>
             </div>
           ) : null}

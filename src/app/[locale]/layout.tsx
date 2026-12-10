@@ -18,6 +18,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { isLocale, localeDirection, locales, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { serializeJsonLd } from "@/lib/utils/json-ld";
 import { getSiteUrl } from "@/lib/utils/site-url";
 
 type LocaleLayoutProps = {
@@ -97,7 +98,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationJsonLd) }}
         />
         <a
           href="#main"

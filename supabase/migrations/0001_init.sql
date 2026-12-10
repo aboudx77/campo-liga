@@ -288,6 +288,33 @@ create trigger orders_touch
   for each row execute function public.touch_order();
 
 -- ---------------------------------------------------------------------------
+-- Live availability view
+-- ---------------------------------------------------------------------------
+-- `available_qty` subtracts only *active* pending reservations (not expired
+-- ones), so a failed/late cron sweep can never keep stock hidden for longer
+-- than the 30-minute reservation window. Reads of this view are always live.
+create or replace view public.product_variants_availability as
+select
+  pv.id,
+  pv.product_id,
+  pv.sku,
+  pv.stock_qty,
+  pv.reserved_qty,
+  coalesce(active.active_reserved_qty, 0)::integer as active_reserved_qty,
+  greatest(pv.stock_qty - coalesce(active.active_reserved_qty, 0), 0)::integer as available_qty
+from public.product_variants pv
+left join (
+  select oi.variant_id, sum(oi.quantity)::integer as active_reserved_qty
+  from public.order_items oi
+  join public.orders o on o.id = oi.order_id
+  where o.status = 'pending_payment'
+    and (o.reservation_expires_at is null or o.reservation_expires_at > now())
+  group by oi.variant_id
+) active on active.variant_id = pv.id;
+
+grant select on public.product_variants_availability to anon, authenticated, service_role;
+
+-- ---------------------------------------------------------------------------
 -- Tracking & stock helpers
 -- ---------------------------------------------------------------------------
 create or replace function public.generate_tracking_code()
@@ -297,11 +324,22 @@ set search_path = public
 as $$
 declare
   candidate text;
+  attempt integer := 0;
 begin
+  -- Cryptographically random 4-digit suffix (1000-9999) with a uniqueness
+  -- retry loop; codes are non-sequential and not guessable from order numbers.
   loop
+    attempt := attempt + 1;
     candidate := 'CL-' || to_char(now(), 'YYYY') || '-' ||
-      lpad(((nextval('public.tracking_seq')) % 10000)::text, 4, '0');
+      lpad(
+        (1000 + (('x' || encode(gen_random_bytes(2), 'hex'))::bit(16)::int % 9000))::text,
+        4,
+        '0'
+      );
     exit when not exists (select 1 from public.orders where tracking_code = candidate);
+    if attempt >= 64 then
+      raise exception 'TRACKING_EXHAUSTED' using errcode = 'P0001';
+    end if;
   end loop;
   return candidate;
 end;
@@ -314,13 +352,60 @@ stable
 security definer
 set search_path = public
 as $$
-  select greatest(stock_qty - reserved_qty, 0)
-  from public.product_variants
-  where sku = p_sku;
+  select coalesce(
+    (select available_qty from public.product_variants_availability where sku = p_sku),
+    0
+  );
 $$;
 
 revoke all on function public.get_available_stock(text) from public;
 grant execute on function public.get_available_stock(text) to anon, authenticated, service_role;
+
+-- ---------------------------------------------------------------------------
+-- RPC: release expired reservations (cron / lazy sweep)
+-- Defined before create_order() because create_order() calls it directly.
+-- ---------------------------------------------------------------------------
+create or replace function public.release_expired_reservations()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order public.orders%rowtype;
+  v_item public.order_items%rowtype;
+  v_released integer := 0;
+begin
+  for v_order in
+    select * from public.orders
+    where status = 'pending_payment'
+      and reservation_expires_at is not null
+      and reservation_expires_at < now()
+    order by reservation_expires_at
+    for update skip locked
+  loop
+    if v_order.stripe_payment_intent is not null then
+      update public.orders set status = 'needs_refund' where id = v_order.id;
+      continue;
+    end if;
+
+    for v_item in select * from public.order_items where order_id = v_order.id
+    loop
+      update public.product_variants
+      set reserved_qty = greatest(reserved_qty - v_item.quantity, 0)
+      where id = v_item.variant_id;
+    end loop;
+
+    update public.orders set status = 'expired' where id = v_order.id;
+    v_released := v_released + 1;
+  end loop;
+
+  return v_released;
+end;
+$$;
+
+revoke all on function public.release_expired_reservations() from public;
+grant execute on function public.release_expired_reservations() to service_role;
 
 -- ---------------------------------------------------------------------------
 -- RPC: create order + 30-minute reservation
@@ -347,6 +432,8 @@ declare
   v_shipping integer;
   v_total integer;
   v_item jsonb;
+  v_lines jsonb;
+  v_line record;
   v_variant public.product_variants%rowtype;
   v_product public.products%rowtype;
   v_qty integer;
@@ -382,27 +469,59 @@ begin
     raise exception 'CART_TOO_LARGE' using errcode = 'P0001';
   end if;
 
+  -- Expired 30-minute reservations must be released before availability is
+  -- evaluated, otherwise a stale reservation can hide sellable stock.
+  perform public.release_expired_reservations();
+
+  -- 1) Validate every raw line on its own (quantity 1..10, SKU present).
+  for v_item in select * from jsonb_array_elements(p_items)
+  loop
+    v_qty := coalesce((v_item ->> 'quantity')::integer, 0);
+    if coalesce(trim(v_item ->> 'sku'), '') = '' then
+      raise exception 'INVALID_ITEM' using errcode = 'P0001';
+    end if;
+    if v_qty < 1 or v_qty > 10 then
+      raise exception 'INVALID_QUANTITY:%', v_item ->> 'sku' using errcode = 'P0001';
+    end if;
+  end loop;
+
+  -- 2) Aggregate duplicate SKUs so repeated lines cannot bypass the per-line
+  --    cap or the stock check (e.g. ten lines of quantity 10 for one SKU).
+  select coalesce(
+    jsonb_agg(jsonb_build_object('sku', agg.sku, 'qty', agg.qty) order by agg.sku),
+    '[]'::jsonb
+  )
+  into v_lines
+  from (
+    select value ->> 'sku' as sku,
+           sum(coalesce((value ->> 'quantity')::integer, 0))::integer as qty
+    from jsonb_array_elements(p_items)
+    group by 1
+  ) agg;
+
   -- Lock every variant in a deterministic SKU order to prevent deadlocks.
   perform 1
   from public.product_variants
-  where sku in (select value ->> 'sku' from jsonb_array_elements(p_items))
+  where sku in (select value ->> 'sku' from jsonb_array_elements(v_lines))
   order by sku
   for update;
 
   -- Reject quantities above the live availability before inserting anything.
-  for v_item in select * from jsonb_array_elements(p_items)
+  for v_line in
+    select value ->> 'sku' as sku, (value ->> 'qty')::integer as qty
+    from jsonb_array_elements(v_lines)
   loop
-    v_qty := coalesce((v_item ->> 'quantity')::integer, 0);
+    v_qty := v_line.qty;
     if v_qty < 1 or v_qty > 10 then
-      raise exception 'INVALID_QUANTITY:%', v_item ->> 'sku' using errcode = 'P0001';
+      raise exception 'INVALID_QUANTITY:%', v_line.sku using errcode = 'P0001';
     end if;
 
     select * into v_variant
     from public.product_variants
-    where sku = v_item ->> 'sku';
+    where sku = v_line.sku;
 
     if not found then
-      raise exception 'VARIANT_NOT_FOUND:%', v_item ->> 'sku' using errcode = 'P0001';
+      raise exception 'VARIANT_NOT_FOUND:%', v_line.sku using errcode = 'P0001';
     end if;
 
     if (v_variant.stock_qty - v_variant.reserved_qty) < v_qty then
@@ -436,13 +555,15 @@ begin
     nullif(p_customer ->> 'notes', '')
   ) returning id into v_order_id;
 
-  for v_item in select * from jsonb_array_elements(p_items)
+  for v_line in
+    select value ->> 'sku' as sku, (value ->> 'qty')::integer as qty
+    from jsonb_array_elements(v_lines)
   loop
-    v_qty := (v_item ->> 'quantity')::integer;
+    v_qty := v_line.qty;
 
     select pv.* into v_variant
     from public.product_variants pv
-    where pv.sku = v_item ->> 'sku';
+    where pv.sku = v_line.sku;
 
     select p.* into v_product
     from public.products p
@@ -554,51 +675,6 @@ $$;
 
 revoke all on function public.confirm_order_payment(uuid, text, text) from public;
 grant execute on function public.confirm_order_payment(uuid, text, text) to service_role;
-
--- ---------------------------------------------------------------------------
--- RPC: release expired reservations (cron / lazy sweep)
--- ---------------------------------------------------------------------------
-create or replace function public.release_expired_reservations()
-returns integer
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_order public.orders%rowtype;
-  v_item public.order_items%rowtype;
-  v_released integer := 0;
-begin
-  for v_order in
-    select * from public.orders
-    where status = 'pending_payment'
-      and reservation_expires_at is not null
-      and reservation_expires_at < now()
-    order by reservation_expires_at
-    for update skip locked
-  loop
-    if v_order.stripe_payment_intent is not null then
-      update public.orders set status = 'needs_refund' where id = v_order.id;
-      continue;
-    end if;
-
-    for v_item in select * from public.order_items where order_id = v_order.id
-    loop
-      update public.product_variants
-      set reserved_qty = greatest(reserved_qty - v_item.quantity, 0)
-      where id = v_item.variant_id;
-    end loop;
-
-    update public.orders set status = 'expired' where id = v_order.id;
-    v_released := v_released + 1;
-  end loop;
-
-  return v_released;
-end;
-$$;
-
-revoke all on function public.release_expired_reservations() from public;
-grant execute on function public.release_expired_reservations() to service_role;
 
 -- ---------------------------------------------------------------------------
 -- RPC: customer cancellation before packing (stock/cancel restore)

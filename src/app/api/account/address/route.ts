@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { assertSameOrigin } from "@/lib/api/csrf";
+import { clientKey, rateLimit, tooManyRequests } from "@/lib/api/rate-limit";
 import { apiError, apiJson } from "@/lib/api/responses";
 import { getCurrentUser } from "@/lib/services/local/auth";
 import { saveCustomerAddress } from "@/lib/services/local/store";
@@ -16,6 +18,9 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   try {
+    const csrfBlocked = assertSameOrigin(request);
+    if (csrfBlocked) return csrfBlocked;
+
     const user = await getCurrentUser();
     if (!user) {
       return Response.json(
@@ -23,6 +28,13 @@ export async function POST(request: Request) {
         { status: 401 },
       );
     }
+
+    const limited = rateLimit(
+      `address:${user.id}:${clientKey(request)}`,
+      20,
+      10 * 60 * 1000,
+    );
+    if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
 
     const body = schema.parse(await request.json());
     const address = saveCustomerAddress(user.id, {

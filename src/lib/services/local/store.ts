@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomInt, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { PRODUCTS, getProduct, getVariant } from "@/lib/catalog/products";
 import type { ProductVariant } from "@/lib/catalog/types";
 import { formatTrackingCode, statusToStage, type TrackingStage } from "@/lib/business/tracking";
@@ -33,7 +33,7 @@ type StoredStock = {
 };
 
 type StoredUser = User & {
-  password: string;
+  passwordHash: string;
 };
 
 export type StockSnapshot = {
@@ -57,7 +57,6 @@ type ShowcaseStore = {
   addresses: Map<string, CustomerDetails>;
   stock: Map<string, StoredStock>;
   orderSeq: number;
-  trackingSeq: number;
 };
 
 const globalStore = globalThis as typeof globalThis & {
@@ -66,6 +65,34 @@ const globalStore = globalThis as typeof globalThis & {
 
 function clone<T>(value: T): T {
   return structuredClone(value);
+}
+
+/**
+ * Salted scrypt password hashing for the local showcase adapter. The salt is
+ * 16 random bytes (hex) and the derived key is 64 bytes, stored as
+ * `salt:hash`. Sign-in compares with timingSafeEqual to avoid leaking the
+ * matched-prefix length.
+ */
+function hashPassword(plain: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const derived = scryptSync(plain, salt, 64).toString("hex");
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(plain: string, stored: string): boolean {
+  const [salt, hash] = stored.split(":");
+  if (!salt || !hash) return false;
+
+  let expected: Buffer;
+  let actual: Buffer;
+  try {
+    expected = Buffer.from(hash, "hex");
+    actual = scryptSync(plain, salt, 64);
+  } catch {
+    return false;
+  }
+  if (expected.length !== actual.length) return false;
+  return timingSafeEqual(expected, actual);
 }
 
 function idempotencyScopeKey(userId: string, idempotencyKey: string): string {
@@ -125,7 +152,7 @@ function buildSeedStore(): ShowcaseStore {
     email: "customer@campoliga.demo",
     fullName: "Yusuf Demir",
     role: "customer",
-    password: "demo1234",
+    passwordHash: hashPassword("demo1234"),
     createdAt: "2026-11-18T10:00:00.000Z",
   };
 
@@ -134,7 +161,7 @@ function buildSeedStore(): ShowcaseStore {
     email: "admin@campoliga.demo",
     fullName: "Selin Aydın",
     role: "admin",
-    password: "demo1234",
+    passwordHash: hashPassword("demo1234"),
     createdAt: "2026-11-01T08:30:00.000Z",
   };
 
@@ -143,7 +170,7 @@ function buildSeedStore(): ShowcaseStore {
     email: "elif.kaya@example.com",
     fullName: "Elif Kaya",
     role: "customer",
-    password: "demo1234",
+    passwordHash: hashPassword("demo1234"),
     createdAt: "2026-11-24T12:00:00.000Z",
   };
 
@@ -284,7 +311,6 @@ function buildSeedStore(): ShowcaseStore {
     addresses: new Map(),
     stock,
     orderSeq: 10004,
-    trackingSeq: 1240,
   };
 }
 
@@ -335,12 +361,11 @@ export function releaseExpiredReservations(): number {
 
 function nextTrackingCode(store: ShowcaseStore): string {
   const year = new Date().getFullYear();
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    store.trackingSeq += 1;
-    const candidate = formatTrackingCode(year, store.trackingSeq);
-    if (![...store.orders.values()].some((order) => order.trackingCode === candidate)) {
-      return candidate;
-    }
+  const existing = new Set([...store.orders.values()].map((order) => order.trackingCode));
+
+  for (let attempt = 0; attempt < 64; attempt += 1) {
+    const candidate = formatTrackingCode(year, randomInt(1000, 10_000));
+    if (!existing.has(candidate)) return candidate;
   }
   throw new CommerceError("TRACKING_EXHAUSTED", "Unable to allocate a tracking code.");
 }
@@ -781,7 +806,7 @@ export function authenticate(email: string, password: string): User {
   const store = getShowcaseStore();
   const id = store.userIdByEmail.get(email.trim().toLowerCase());
   const user = id ? store.users.get(id) : undefined;
-  if (!user || user.password !== password) throw new AuthenticationError();
+  if (!user || !verifyPassword(password, user.passwordHash)) throw new AuthenticationError();
   return clone(toPublicUser(user));
 }
 
@@ -811,7 +836,7 @@ export function createUser(input: {
     email,
     fullName,
     role: input.role ?? "customer",
-    password: input.password,
+    passwordHash: hashPassword(input.password),
     createdAt: nowIso(),
   };
 

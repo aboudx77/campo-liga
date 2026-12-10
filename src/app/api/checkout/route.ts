@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { apiError, apiJson } from "@/lib/api/responses";
+import { assertSameOrigin } from "@/lib/api/csrf";
 import { clientKey, rateLimit, tooManyRequests } from "@/lib/api/rate-limit";
 import { getCurrentUser } from "@/lib/services/local/auth";
 import {
@@ -52,6 +53,9 @@ function orderSummary(order: Order) {
 
 export async function POST(request: Request) {
   try {
+    const csrfBlocked = assertSameOrigin(request);
+    if (csrfBlocked) return csrfBlocked;
+
     const user = await getCurrentUser();
     if (!user) {
       return Response.json(

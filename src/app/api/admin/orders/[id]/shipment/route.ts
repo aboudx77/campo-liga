@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { assertSameOrigin } from "@/lib/api/csrf";
+import { clientKey, rateLimit, tooManyRequests } from "@/lib/api/rate-limit";
 import { apiError, apiJson } from "@/lib/api/responses";
 import { requireAdmin } from "@/lib/services/local/auth";
 import { updateShipmentStage } from "@/lib/services/local/store";
@@ -15,7 +17,18 @@ export async function POST(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
-    await requireAdmin();
+    const csrfBlocked = assertSameOrigin(request);
+    if (csrfBlocked) return csrfBlocked;
+
+    const admin = await requireAdmin();
+
+    const limited = rateLimit(
+      `admin-shipment:${admin.id}:${clientKey(request)}`,
+      60,
+      60 * 1000,
+    );
+    if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
+
     const { id } = await context.params;
     const body = schema.parse(await request.json());
     const order = updateShipmentStage(id, body.stage, body.location, body.note || undefined);

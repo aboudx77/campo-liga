@@ -11,6 +11,7 @@ import { getStockSnapshot } from "@/lib/services/local/store";
 import { formatKurus } from "@/lib/business/pricing";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { serializeJsonLd } from "@/lib/utils/json-ld";
 
 type ProductPageProps = {
   params: Promise<{ locale: string; slug: string }>;
@@ -72,7 +73,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     <div>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-14">

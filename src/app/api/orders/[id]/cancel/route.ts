@@ -1,12 +1,17 @@
+import { assertSameOrigin } from "@/lib/api/csrf";
+import { clientKey, rateLimit, tooManyRequests } from "@/lib/api/rate-limit";
 import { apiError, apiJson } from "@/lib/api/responses";
 import { getCurrentUser } from "@/lib/services/local/auth";
 import { cancelOrder, getOrderById } from "@/lib/services/local/store";
 
 export async function POST(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const csrfBlocked = assertSameOrigin(request);
+    if (csrfBlocked) return csrfBlocked;
+
     const user = await getCurrentUser();
     if (!user) {
       return Response.json(
@@ -14,6 +19,13 @@ export async function POST(
         { status: 401 },
       );
     }
+
+    const limited = rateLimit(
+      `cancel:${user.id}:${clientKey(request)}`,
+      15,
+      10 * 60 * 1000,
+    );
+    if (!limited.allowed) return tooManyRequests(limited.retryAfterSeconds);
 
     const { id } = await context.params;
     const existing = getOrderById(id);
