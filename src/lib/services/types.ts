@@ -1,4 +1,4 @@
-import type { Category, Size, Version } from "@/lib/catalog/types";
+import type { Category, Kit, Size, Version } from "@/lib/catalog/types";
 import type { OrderLifecycleStatus, TrackingStage } from "@/lib/business/tracking";
 
 export type Role = "customer" | "admin";
@@ -27,8 +27,25 @@ export type CartLine = {
   quantity: number;
 };
 
+export type CartItem = {
+  sku: string;
+  productSlug: string;
+  clubSlug: string;
+  kit: Kit;
+  category: Category;
+  version: Version;
+  size: Size;
+  nameAr: string;
+  nameTr: string;
+  image: string;
+  priceKurus: number;
+  quantity: number;
+  maxStock: number;
+};
+
 export type OrderItem = {
   sku: string;
+  clubSlug: string;
   nameAr: string;
   nameTr: string;
   image: string;

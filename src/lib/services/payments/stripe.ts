@@ -22,7 +22,7 @@ export class StripePaymentProvider implements PaymentProvider {
     order: Order,
     urls: { baseUrl: string; locale: "ar" | "tr" },
   ): Promise<CheckoutSession> {
-    const expiresAt = Math.floor(Date.now() / 1000) + 30 * 60;
+    const expiresAt = Math.floor(Date.now() / 1000) + 30 * 60 + 60;
 
     const session = await this.stripe.checkout.sessions.create(
       {

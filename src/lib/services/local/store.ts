@@ -54,6 +54,7 @@ type ShowcaseStore = {
   userIdByEmail: Map<string, string>;
   orders: Map<string, Order>;
   orderIdByIdempotency: Map<string, string>;
+  addresses: Map<string, CustomerDetails>;
   stock: Map<string, StoredStock>;
   orderSeq: number;
   trackingSeq: number;
@@ -85,6 +86,7 @@ function seedOrderItem(sku: string, quantity: number): OrderItem {
 
   return {
     sku,
+    clubSlug: product.clubSlug,
     nameAr: product.name.ar,
     nameTr: product.name.tr,
     image: product.image,
@@ -272,6 +274,7 @@ function buildSeedStore(): ShowcaseStore {
     orderIdByIdempotency: new Map(
       [...orders.values()].map((order) => [order.idempotencyKey, order.id]),
     ),
+    addresses: new Map(),
     stock,
     orderSeq: 10004,
     trackingSeq: 1240,
@@ -467,6 +470,7 @@ export function createOrder(input: CreateOrderInput): CreateOrderResult {
       if (!product) throw new NotFoundError(`Missing product ${variant.productSlug}`);
       return {
         sku: variant.sku,
+        clubSlug: product.clubSlug,
         nameAr: product.name.ar,
         nameTr: product.name.tr,
         image: product.image,
@@ -559,6 +563,36 @@ export function cancelOrder(orderId: string, actorId: string, isAdmin: boolean):
   return clone(order);
 }
 
+/** Persist the Stripe Checkout session on a pending order. */
+export function attachStripeSession(
+  orderId: string,
+  sessionId: string,
+  expiresAt?: string,
+): Order {
+  const store = getShowcaseStore();
+  const order = store.orders.get(orderId);
+  if (!order) throw new NotFoundError("Order not found.");
+  order.stripeSessionId = sessionId;
+  if (expiresAt) order.reservationExpiresAt = expiresAt;
+  return clone(order);
+}
+
+/** Release a pending reservation when Stripe reports the session expired. */
+export function expireOrder(orderId: string): Order {
+  const store = getShowcaseStore();
+  const order = store.orders.get(orderId);
+  if (!order) throw new NotFoundError("Order not found.");
+  if (order.status !== "pending_payment") return clone(order);
+
+  for (const item of order.items) {
+    const row = store.stock.get(item.sku);
+    if (row) row.reserved = Math.max(0, row.reserved - item.quantity);
+  }
+  order.status = "expired";
+  order.reservationExpiresAt = order.reservationExpiresAt ?? nowIso();
+  return clone(order);
+}
+
 export function getOrderById(orderId: string): Order | null {
   const store = getShowcaseStore();
   releaseExpiredReservationsInternal(store);
@@ -591,6 +625,20 @@ export function listAllOrders(): Order[] {
   return [...store.orders.values()]
     .sort((a, b) => b.placedAt.localeCompare(a.placedAt))
     .map((order) => clone(order));
+}
+
+export function saveCustomerAddress(userId: string, customer: CustomerDetails): CustomerDetails {
+  const store = getShowcaseStore();
+  if (!store.users.has(userId)) throw new NotFoundError("User not found.");
+  const sanitized = sanitizeCustomer(customer);
+  store.addresses.set(userId, sanitized);
+  return clone(sanitized);
+}
+
+export function getCustomerAddress(userId: string): CustomerDetails | null {
+  const store = getShowcaseStore();
+  const address = store.addresses.get(userId);
+  return address ? clone(address) : null;
 }
 
 export function updateShipmentStage(

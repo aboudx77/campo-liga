@@ -2,7 +2,7 @@
   "sop_version": "1.0.0",
   "project_mode": "showcase",
   "initialized_at": "2026-12-09T23:16:01.291Z",
-  "current_phase": "05",
+  "current_phase": "06",
   "phase_order": [
     "00",
     "01",
@@ -87,16 +87,21 @@
     },
     "05": {
       "slug": "ui-construction",
-      "status": "in_progress",
-      "script_result": null,
-      "approved_by_user": false,
-      "approved_at": null,
-      "git_commit": null,
+      "status": "approved",
+      "script_result": {
+        "passed": true,
+        "script": "check-assets-content.mjs --stage full + pnpm build",
+        "summary": "UI construction, interactive flows, and accessibility baseline verified",
+        "timestamp": "2026-12-10T00:09:09.855Z"
+      },
+      "approved_by_user": true,
+      "approved_at": "2026-12-10T00:09:10.032Z",
+      "git_commit": "gate(05): ui-construction verified & approved",
       "override_reason": null
     },
     "06": {
       "slug": "visual-audit",
-      "status": "locked",
+      "status": "in_progress",
       "script_result": null,
       "approved_by_user": false,
       "approved_at": null,
