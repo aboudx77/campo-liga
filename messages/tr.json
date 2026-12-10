@@ -173,7 +173,9 @@
     "under1000": "1.000 ₺ altı",
     "over1000": "1.000 ₺ ve üzeri",
     "filterPanel": "Sonuçları filtrele",
-    "closeFilters": "Filtreleri kapat"
+    "closeFilters": "Filtreleri kapat",
+    "hideFilters": "Filtreleri Gizle",
+    "showFilters": "Filtreleri Göster"
   },
   "product": {
     "breadcrumbHome": "Ana Sayfa",

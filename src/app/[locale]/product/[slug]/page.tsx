@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClubCrest } from "@/components/club-crest";
+import { ProductCard } from "@/components/product-card";
 import { ProductPurchase } from "@/components/product/product-purchase";
-import { JerseyImage } from "@/components/jersey-image";
-import { Badge } from "@/components/ui/badge";
 import { getProduct, listProducts, lowestPrice } from "@/lib/catalog/products";
 import { getClub } from "@/lib/catalog/clubs";
 import { getStockSnapshot } from "@/lib/services/local/store";
-import { formatKurus } from "@/lib/business/pricing";
 import { isLocale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { serializeJsonLd } from "@/lib/utils/json-ld";
@@ -41,9 +39,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const dictionary = getDictionary(locale);
   const club = getClub(product.clubSlug);
+  const allSnapshots = getStockSnapshot();
   const liveStock = Object.fromEntries(
-    getStockSnapshot()
+    allSnapshots
       .filter((snapshot) => snapshot.productSlug === product.slug)
+      .map((snapshot) => [snapshot.sku, snapshot.available]),
+  );
+  const clubStock = Object.fromEntries(
+    allSnapshots
+      .filter((snapshot) => snapshot.sku.startsWith(club?.shortCode ?? ""))
       .map((snapshot) => [snapshot.sku, snapshot.available]),
   );
   const related = listProducts().filter(
@@ -69,13 +73,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
   };
 
   return (
-    <div>
+    <div className="bg-canvas">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
-      <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
         <ProductPurchase
           product={product}
           locale={locale}
@@ -85,48 +89,31 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </div>
 
       {related.length > 0 ? (
-        <section className="border-t border-line bg-surface">
-          <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8">
+        <section className="border-t border-line bg-canvas py-12">
+          <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10">
             <div className="flex items-end justify-between gap-4">
               <div className="flex items-center gap-3">
-                {club ? <ClubCrest club={club} size={32} decorative /> : null}
-                <h2 className="text-h3 font-bold text-ink">
+                {club ? <ClubCrest club={club} size={28} decorative /> : null}
+                <h2 className="text-h2 font-medium text-ink">
                   {club?.name[locale] ?? dictionary.product.club}
                 </h2>
               </div>
               <Link
                 href={`/${locale}/shop?club=${product.clubSlug}`}
-                className="text-xs font-semibold text-accent hover:underline"
+                className="text-sm font-medium text-ink underline underline-offset-4 transition-colors hover:text-charcoal"
               >
                 {dictionary.common.viewAll}
               </Link>
             </div>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid grid-cols-1 gap-x-3 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => (
-                <Link
+                <ProductCard
                   key={item.slug}
-                  href={`/${locale}/product/${item.slug}`}
-                  className="group flex items-center gap-4 rounded-2xl border border-line bg-canvas p-3 transition-colors duration-150 hover:border-ink"
-                >
-                  <div className="w-24 shrink-0">
-                    <JerseyImage
-                      src={item.image}
-                      alt={item.name[locale]}
-                      clubSlug={item.clubSlug}
-                      sizes="96px"
-                      className="rounded-xl"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <Badge variant="muted">{dictionary.common.kits[item.kit]}</Badge>
-                    <p className="mt-2 line-clamp-2 text-sm font-semibold leading-6 text-ink transition-colors group-hover:text-accent">
-                      {item.name[locale]}
-                    </p>
-                    <p className="mt-1 text-xs tabular-nums text-muted">
-                      {dictionary.common.from} {formatKurus(locale, lowestPrice(item, "fan"))}
-                    </p>
-                  </div>
-                </Link>
+                  product={item}
+                  locale={locale}
+                  dictionary={dictionary}
+                  stockBySku={clubStock}
+                />
               ))}
             </div>
           </div>

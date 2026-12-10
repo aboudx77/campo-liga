@@ -27,6 +27,7 @@ test.describe("CAMPO LIGA — E2E Showcase Verification", () => {
     await expect(firstProduct).toBeVisible();
     await firstProduct.click();
 
+    await expect(page).toHaveURL(/\/ar\/product\//);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.getByRole("button", { name: /^M\b/ }).click();
     await page.getByRole("button", { name: "أضف إلى السلة" }).click();

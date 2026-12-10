@@ -24,34 +24,30 @@ export async function generateMetadata({ params }: ShopPageProps): Promise<Metad
 export default async function ShopPage({ params }: ShopPageProps) {
   const { locale } = await params;
   if (!isLocale(locale)) return null;
-  const dictionary = getDictionary(locale);
   const products = listProducts();
   const initialStock = Object.fromEntries(
     getStockSnapshot().map((snapshot) => [snapshot.sku, snapshot.available]),
   );
 
   return (
-    <div>
-      <section className="border-b border-line bg-stage/50">
-        <div className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
-          <h1 className="text-h1 font-bold text-ink">{dictionary.shop.title}</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">{dictionary.shop.subtitle}</p>
-        </div>
-      </section>
-
-      <div className="mx-auto w-full max-w-7xl px-5 py-10 sm:px-8">
-        <Suspense
-          fallback={
-            <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="bg-canvas">
+      <Suspense
+        fallback={
+          <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 lg:px-10">
+            <div className="mb-6 flex h-14 items-center justify-between border-b border-hairline-soft">
+              <div className="h-7 w-36 animate-pulse rounded-none bg-hairline-soft" />
+              <div className="h-7 w-40 animate-pulse rounded-none bg-hairline-soft" />
+            </div>
+            <div className="grid grid-cols-1 gap-x-3 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {Array.from({ length: 6 }).map((_, index) => (
                 <ProductCardSkeleton key={index} />
               ))}
             </div>
-          }
-        >
-          <ShopBrowser locale={locale} products={products} initialStock={initialStock} />
-        </Suspense>
-      </div>
+          </div>
+        }
+      >
+        <ShopBrowser locale={locale} products={products} initialStock={initialStock} />
+      </Suspense>
     </div>
   );
 }

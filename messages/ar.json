@@ -173,7 +173,9 @@
     "under1000": "أقل من 1,000 ₺",
     "over1000": "1,000 ₺ وأكثر",
     "filterPanel": "تصفية النتائج",
-    "closeFilters": "إغلاق الفلاتر"
+    "closeFilters": "إغلاق الفلاتر",
+    "hideFilters": "إخفاء الفلاتر",
+    "showFilters": "إظهار الفلاتر"
   },
   "product": {
     "breadcrumbHome": "الرئيسية",

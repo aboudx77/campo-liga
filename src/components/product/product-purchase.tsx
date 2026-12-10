@@ -3,22 +3,28 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Ruler, ShoppingBag, Truck } from "lucide-react";
+import { Check, ChevronDown, ShoppingBag, Truck } from "lucide-react";
 import { ClubCrest } from "@/components/club-crest";
 import { JerseyImage } from "@/components/jersey-image";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { QuantityStepper } from "@/components/ui/quantity-stepper";
 import { getClub } from "@/lib/catalog/clubs";
-import { categoryLabel, versionLabel } from "@/lib/catalog/labels";
+import { categoryLabel, kitLabel, versionLabel } from "@/lib/catalog/labels";
+import { getClubProducts } from "@/lib/catalog/products";
 import { formatKurus } from "@/lib/business/pricing";
 import {
   FREE_SHIPPING_THRESHOLD_KURUS,
   getFreeShippingProgress,
   getFreeShippingRemainingKurus,
 } from "@/lib/business/shipping";
-import { sizesForCategory, type Category, type Product, type Size, type Version } from "@/lib/catalog/types";
+import {
+  sizesForCategory,
+  type Category,
+  type Product,
+  type Size,
+  type Version,
+} from "@/lib/catalog/types";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils/cn";
@@ -46,10 +52,16 @@ const KIDS_CHART: Record<string, { age: string; chest: string; length: string }>
   "12-13Y": { age: "12–13", chest: "78–84", length: "56" },
 };
 
-export function ProductPurchase({ product, locale, dictionary, initialStock }: ProductPurchaseProps) {
+export function ProductPurchase({
+  product,
+  locale,
+  dictionary,
+  initialStock,
+}: ProductPurchaseProps) {
   const router = useRouter();
   const addItem = useCartStore((state) => state.addItem);
   const club = getClub(product.clubSlug);
+  const clubKits = getClubProducts(product.clubSlug);
 
   const [category, setCategory] = useState<Category>("men");
   const [version, setVersion] = useState<Version>("fan");
@@ -77,7 +89,10 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
   }, [product]);
 
   const variantsForSelection = useMemo(
-    () => product.variants.filter((variant) => variant.category === category && variant.version === version),
+    () =>
+      product.variants.filter(
+        (variant) => variant.category === category && variant.version === version,
+      ),
     [product, category, version],
   );
 
@@ -85,7 +100,9 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
     ? variantsForSelection.find((variant) => variant.size === size) ?? null
     : null;
 
-  const selectedAvailable = selectedVariant ? (stock[selectedVariant.sku] ?? selectedVariant.stock) : 0;
+  const selectedAvailable = selectedVariant
+    ? (stock[selectedVariant.sku] ?? selectedVariant.stock)
+    : 0;
   const selectionHasStock = variantsForSelection.some(
     (variant) => (stock[variant.sku] ?? variant.stock) > 0,
   );
@@ -95,6 +112,7 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
   const lineTotal = price * quantity;
   const remaining = getFreeShippingRemainingKurus(lineTotal);
   const progress = getFreeShippingProgress(lineTotal);
+  const activeSku = selectedVariant?.sku ?? variantsForSelection[0]?.sku ?? product.slug;
 
   const sizes = sizesForCategory(category);
 
@@ -124,75 +142,88 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
   };
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16">
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-16">
       <div>
-        <div className="sticky top-24">
-          <div className="studio-frame relative overflow-hidden rounded-2xl">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row lg:sticky lg:top-20">
+          {clubKits.length > 1 ? (
+            <nav
+              aria-label={club?.name[locale] ?? product.clubSlug}
+              className="flex gap-2 sm:w-20 sm:shrink-0 sm:flex-col"
+            >
+              {clubKits.map((kit) => {
+                const active = kit.slug === product.slug;
+                return (
+                  <Link
+                    key={kit.slug}
+                    href={`/${locale}/product/${kit.slug}`}
+                    aria-label={kit.name[locale]}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "block aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-none bg-stage transition-colors sm:w-20",
+                      active
+                        ? "border-2 border-ink"
+                        : "border border-transparent hover:border-line",
+                    )}
+                  >
+                    <JerseyImage
+                      src={kit.image}
+                      alt={kit.name[locale]}
+                      clubSlug={kit.clubSlug}
+                      sizes="80px"
+                    />
+                  </Link>
+                );
+              })}
+            </nav>
+          ) : null}
+
+          <div className="flex-1 overflow-hidden rounded-none bg-stage">
             <JerseyImage
               src={product.image}
               alt={product.name[locale]}
               clubSlug={product.clubSlug}
               priority
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="rounded-none outline-none"
             />
-            <div className="pointer-events-none absolute inset-x-4 top-4 flex items-start justify-between">
-              <Badge variant="outline" className="bg-surface/90 backdrop-blur-sm">
-                {dictionary.product.season} {product.season}
-              </Badge>
-            </div>
-            <div className="absolute inset-x-4 bottom-4 flex items-center justify-between rounded-xl border border-line bg-surface/90 px-4 py-3 backdrop-blur-sm">
-              <p className="text-xs font-medium text-muted">
-                {dictionary.product.sku}
-              </p>
-              <p className="tracking-code text-xs font-medium text-ink">
-                {selectedVariant?.sku ?? variantsForSelection[0]?.sku ?? product.slug}
-              </p>
-            </div>
           </div>
         </div>
       </div>
 
       <div>
-        <nav aria-label="breadcrumb" className="flex items-center gap-2 text-xs text-muted">
-          <Link href={`/${locale}`} className="hover:text-ink">
+        <nav aria-label="breadcrumb" className="flex items-center gap-2 text-sm text-muted">
+          <Link href={`/${locale}`} className="transition-colors hover:text-ink">
             {dictionary.product.breadcrumbHome}
           </Link>
           <span aria-hidden="true">/</span>
-          <Link href={`/${locale}/shop`} className="hover:text-ink">
+          <Link href={`/${locale}/shop`} className="transition-colors hover:text-ink">
             {dictionary.product.breadcrumbShop}
           </Link>
           <span aria-hidden="true">/</span>
           <span className="truncate text-ink">{product.name[locale]}</span>
         </nav>
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          {club ? <ClubCrest club={club} size={26} decorative /> : null}
-          <span className="text-sm font-semibold text-ink">
+        <div className="mt-4 flex items-center gap-2.5">
+          {club ? <ClubCrest club={club} size={24} decorative /> : null}
+          <span className="text-sm font-medium text-muted">
             {club?.name[locale] ?? product.clubSlug}
           </span>
-          <Badge variant="muted">{dictionary.common.kits[product.kit]}</Badge>
+          <span aria-hidden="true" className="text-sm text-muted">
+            ·
+          </span>
+          <span className="text-sm text-muted">{kitLabel(dictionary, product.kit)}</span>
         </div>
 
-        <h1 className="mt-3 text-h1 font-bold text-ink">{product.name[locale]}</h1>
-        <p className="mt-3 text-sm leading-7 text-muted">{dictionary.product.chooseVariant}</p>
+        <h1 className="mt-2 text-h1 font-medium text-ink">{product.name[locale]}</h1>
 
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-line bg-surface p-5">
-          <div>
-            <p className="text-xs font-medium text-muted">
-              {versionLabel(dictionary, version)}
-            </p>
-            <p className="mt-1 text-3xl font-bold tabular-nums text-ink">
-              {formatKurus(locale, price)}
-            </p>
-            <p className="mt-1 text-[11px] text-muted">{dictionary.common.taxIncluded}</p>
-          </div>
-          <div className="text-end">
-            <p
+        <div className="mt-4">
+          <p className="text-2xl font-medium tabular text-ink">{formatKurus(locale, price)}</p>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="text-xs text-muted">{dictionary.common.taxIncluded}</span>
+            <span
               className={cn(
-                "text-sm font-semibold",
+                "text-sm font-medium",
                 displayAvailable === 0
-                  ? "text-error"
+                  ? "text-sale"
                   : selectedVariant && selectedAvailable <= 3
                     ? "text-warning"
                     : "text-success",
@@ -203,15 +234,14 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
                 : selectedVariant && selectedAvailable <= 3
                   ? dictionary.product.lowStock.replace("{count}", String(selectedAvailable))
                   : dictionary.product.available}
-            </p>
-            <p className="mt-1 text-[11px] text-muted">
-              {size ? `${dictionary.shop.size}: ${size}` : dictionary.product.selectSize}
-            </p>
+            </span>
           </div>
         </div>
 
         <fieldset className="mt-6">
-          <legend className="text-sm font-semibold text-ink">{dictionary.product.selectCategory}</legend>
+          <legend className="text-sm font-medium text-ink">
+            {dictionary.product.selectCategory}
+          </legend>
           <div className="mt-2.5 grid grid-cols-3 gap-2">
             {(["men", "women", "kids"] as const).map((item) => (
               <button
@@ -225,10 +255,10 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
                   setAddedSku(null);
                 }}
                 className={cn(
-                  "rounded-xl border px-3 py-2.5 text-sm font-semibold transition-colors",
+                  "h-12 rounded-none border px-3 text-sm font-medium transition-colors",
                   category === item
                     ? "border-ink bg-ink text-white"
-                    : "border-line bg-surface text-ink hover:border-ink/40",
+                    : "border-line bg-canvas text-ink hover:border-ink",
                 )}
               >
                 {categoryLabel(dictionary, item)}
@@ -237,13 +267,16 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
           </div>
         </fieldset>
 
-        <div className="mt-5">
-          <p className="text-sm font-semibold text-ink">{dictionary.product.selectVersion}</p>
-          <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+        <div className="mt-6">
+          <p className="text-sm font-medium text-ink">{dictionary.product.selectVersion}</p>
+          <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {(["fan", "player"] as const).map((item) => {
               const minPrice = product.variants
                 .filter((variant) => variant.category === category && variant.version === item)
-                .reduce((min, variant) => Math.min(min, variant.priceKurus), Number.POSITIVE_INFINITY);
+                .reduce(
+                  (min, variant) => Math.min(min, variant.priceKurus),
+                  Number.POSITIVE_INFINITY,
+                );
               const active = version === item;
               return (
                 <button
@@ -257,20 +290,24 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
                     setAddedSku(null);
                   }}
                   className={cn(
-                    "rounded-xl border p-3.5 text-start transition-colors",
+                    "rounded-none border p-4 text-start transition-colors",
                     active
-                      ? "border-accent bg-accent-soft"
-                      : "border-line bg-surface hover:border-ink/40",
+                      ? "border-2 border-ink bg-canvas"
+                      : "border-line bg-canvas hover:border-ink",
                   )}
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-ink">{versionLabel(dictionary, item)}</span>
-                    {active ? <Check aria-hidden="true" className="size-4 text-accent" /> : null}
+                    <span className="text-sm font-medium text-ink">
+                      {versionLabel(dictionary, item)}
+                    </span>
+                    {active ? <Check aria-hidden="true" className="size-4 text-ink" /> : null}
                   </span>
-                  <span className="mt-1 block text-[11px] leading-5 text-muted">
-                    {item === "fan" ? dictionary.product.fanDescription : dictionary.product.playerDescription}
+                  <span className="mt-1.5 block text-xs leading-5 text-muted">
+                    {item === "fan"
+                      ? dictionary.product.fanDescription
+                      : dictionary.product.playerDescription}
                   </span>
-                  <span className="mt-2 block text-xs font-semibold tabular-nums text-ink">
+                  <span className="mt-2.5 block text-sm font-medium tabular text-ink">
                     {formatKurus(locale, Number.isFinite(minPrice) ? minPrice : price)}
                   </span>
                 </button>
@@ -279,15 +316,20 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
           </div>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-6">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-ink">{dictionary.product.selectSize}</p>
-            <span className="text-[11px] font-medium text-muted">
+            <p className="text-sm font-medium text-ink">{dictionary.product.selectSize}</p>
+            <span className="text-xs text-muted">
               {dictionary.product.fit}:{" "}
               {version === "fan" ? dictionary.product.fitFan : dictionary.product.fitPlayer}
             </span>
           </div>
-          <div className="mt-2.5 grid grid-cols-5 gap-2">
+          <div
+            className={cn(
+              "mt-2.5 grid gap-2",
+              category === "kids" ? "grid-cols-4" : "grid-cols-5",
+            )}
+          >
             {sizes.map((item) => {
               const variant = variantsForSelection.find((candidate) => candidate.size === item);
               const available = variant ? (stock[variant.sku] ?? variant.stock) : 0;
@@ -305,11 +347,12 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
                   aria-pressed={active}
                   aria-label={`${item}${available <= 0 ? ` (${dictionary.product.outOfStock})` : ""}`}
                   className={cn(
-                    "relative min-h-11 rounded-lg border px-1 py-2.5 text-xs font-semibold transition-colors",
+                    "h-12 rounded-none border px-1 text-sm font-medium transition-colors",
                     active
                       ? "border-ink bg-ink text-white"
-                      : "border-line bg-surface text-ink hover:border-ink/50",
-                    available <= 0 && "cursor-not-allowed border-line/60 bg-stage text-muted/60 line-through",
+                      : "border-line bg-canvas text-ink hover:border-ink",
+                    available <= 0 &&
+                      "cursor-not-allowed border-line bg-stage text-muted/60 line-through hover:border-line",
                   )}
                 >
                   {item}
@@ -319,49 +362,7 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
           </div>
         </div>
 
-        <details className="mt-4 rounded-xl border border-line bg-surface">
-          <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-ink">
-            <Ruler aria-hidden="true" className="size-4 text-muted" />
-            {dictionary.product.sizeChartTitle}
-          </summary>
-          <div className="border-t border-line px-4 py-4">
-            <table className="w-full text-start text-xs">
-              <thead>
-                <tr className="text-muted">
-                  <th scope="col" className="pb-2 text-start font-medium">
-                    {dictionary.product.sizeChartSize}
-                  </th>
-                  <th scope="col" className="pb-2 text-start font-medium">
-                    {dictionary.product.sizeChartChest}
-                  </th>
-                  <th scope="col" className="pb-2 text-start font-medium">
-                    {category === "kids" ? dictionary.product.sizeChartAge : dictionary.product.sizeChartLength}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {sizes.map((item) => {
-                  const adult = ADULT_CHART[item];
-                  const kid = KIDS_CHART[item];
-                  return (
-                    <tr key={item}>
-                      <th scope="row" className="py-2 text-start font-semibold text-ink">
-                        {item}
-                      </th>
-                      <td className="py-2 tabular text-muted">{adult?.chest ?? kid?.chest}</td>
-                      <td className="py-2 tabular text-muted">
-                        {category === "kids" ? kid?.age : adult?.length}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            <p className="mt-3 text-[11px] leading-5 text-muted">{dictionary.product.sizeChartNote}</p>
-          </div>
-        </details>
-
-        <div className="mt-6 flex flex-wrap items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <QuantityStepper
             value={quantity}
             onChange={setQuantity}
@@ -369,20 +370,27 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
             decreaseLabel={locale === "ar" ? "تقليل الكمية" : "Adedi azalt"}
             increaseLabel={locale === "ar" ? "زيادة الكمية" : "Adedi artır"}
           />
-          <p className="text-xs text-muted">
+          <p className="text-sm text-muted">
             {dictionary.common.total}:{" "}
-            <span className="font-semibold tabular text-ink">{formatKurus(locale, lineTotal)}</span>
+            <span className="font-medium tabular text-ink">{formatKurus(locale, lineTotal)}</span>
           </p>
         </div>
 
-        <div className="mt-4 grid gap-2 sm:grid-cols-[1fr_auto]">
-          <Button size="lg" onClick={() => handleAdd(false)} disabled={!size || selectedAvailable <= 0}>
+        <div className="mt-4 space-y-2.5">
+          <Button
+            variant="primary"
+            size="lg"
+            className="w-full"
+            onClick={() => handleAdd(false)}
+            disabled={!size || selectedAvailable <= 0}
+          >
             <ShoppingBag aria-hidden="true" className="size-4" />
             {size ? dictionary.product.addToCart : dictionary.product.sizeRequired}
           </Button>
           <Button
+            variant="secondary"
             size="lg"
-            variant="dark"
+            className="w-full"
             onClick={() => handleAdd(true)}
             disabled={!size || selectedAvailable <= 0}
           >
@@ -391,26 +399,34 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
         </div>
 
         {addedSku ? (
-          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-success/25 bg-success/5 px-4 py-3 text-xs font-medium text-success">
-            <span className="flex items-center gap-2">
-              <Check aria-hidden="true" className="size-4" />
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-none border border-success bg-canvas px-4 py-3 text-sm text-success">
+            <span className="flex items-center gap-2 font-medium">
+              <Check aria-hidden="true" className="size-4 shrink-0" />
               {dictionary.product.addedToCart}
             </span>
-            <Link href={`/${locale}/cart`} className="underline underline-offset-2">
+            <Link href={`/${locale}/cart`} className="font-medium underline underline-offset-4">
               {dictionary.product.viewCart}
             </Link>
           </div>
         ) : null}
 
-        <div className="mt-5 rounded-xl border border-line bg-surface p-4">
+        <div className="mt-5 rounded-none bg-stage p-4">
           <div className="flex items-center justify-between gap-3 text-xs">
-            <span className="flex items-center gap-2 font-medium text-ink">
-              <Truck aria-hidden="true" className="size-4 text-accent" />
+            <span
+              className={cn(
+                "flex items-center gap-2 font-medium",
+                remaining === 0 ? "text-success" : "text-ink",
+              )}
+            >
+              <Truck aria-hidden="true" className="size-4 shrink-0" />
               {remaining === 0
                 ? dictionary.cart.freeShippingUnlocked
-                : dictionary.cart.freeShippingProgress.replace("{amount}", formatKurus(locale, remaining))}
+                : dictionary.cart.freeShippingProgress.replace(
+                    "{amount}",
+                    formatKurus(locale, remaining),
+                  )}
             </span>
-            <span className="text-xs font-medium tabular-nums text-muted">
+            <span className="font-medium tabular text-muted">
               {formatKurus(locale, FREE_SHIPPING_THRESHOLD_KURUS)}
             </span>
           </div>
@@ -419,37 +435,107 @@ export function ProductPurchase({ product, locale, dictionary, initialStock }: P
             value={progress}
             label={dictionary.cart.freeShippingProgress.replace("{amount}", "")}
           />
+          {version === "fan" && remaining > 0 ? (
+            <p className="mt-2.5 text-xs text-muted">{dictionary.product.playerUpgradeHint}</p>
+          ) : null}
         </div>
 
-        {version === "fan" && remaining > 0 ? (
-          <p className="mt-3 text-xs leading-6 text-warning">{dictionary.product.playerUpgradeHint}</p>
-        ) : null}
-
-        <dl className="mt-8 grid gap-4 sm:grid-cols-2">
-          {[
-            {
-              title: dictionary.product.shippingTitle,
-              body: dictionary.product.shippingBody,
-            },
-            {
-              title: dictionary.product.returnsTitle,
-              body: dictionary.product.returnsBody,
-            },
-            {
-              title: dictionary.product.detailsTitle,
-              body: dictionary.product.detailsBody,
-            },
-            {
-              title: dictionary.product.careTitle,
-              body: dictionary.product.careBody,
-            },
-          ].map((item) => (
-            <div key={item.title} className="rounded-xl border border-line bg-canvas p-4">
-              <dt className="text-xs font-semibold text-ink">{item.title}</dt>
-              <dd className="mt-1.5 text-[11px] leading-6 text-muted">{item.body}</dd>
+        <div className="mt-8">
+          <details className="group rounded-none border-t border-line last:border-b">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
+              <span>{dictionary.product.sizeChartTitle}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className="size-5 shrink-0 text-ink transition-transform duration-200 group-open:rotate-180"
+              />
+            </summary>
+            <div className="pb-5">
+              <table className="w-full text-start text-xs">
+                <thead>
+                  <tr className="border-b border-line text-muted">
+                    <th scope="col" className="pb-2 text-start font-medium">
+                      {dictionary.product.sizeChartSize}
+                    </th>
+                    <th scope="col" className="pb-2 text-start font-medium">
+                      {dictionary.product.sizeChartChest}
+                    </th>
+                    <th scope="col" className="pb-2 text-start font-medium">
+                      {category === "kids"
+                        ? dictionary.product.sizeChartAge
+                        : dictionary.product.sizeChartLength}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hairline-soft">
+                  {sizes.map((item) => {
+                    const adult = ADULT_CHART[item];
+                    const kid = KIDS_CHART[item];
+                    return (
+                      <tr key={item}>
+                        <th scope="row" className="py-2.5 text-start font-medium text-ink">
+                          {item}
+                        </th>
+                        <td className="py-2.5 tabular text-muted">{adult?.chest ?? kid?.chest}</td>
+                        <td className="py-2.5 tabular text-muted">
+                          {category === "kids" ? kid?.age : adult?.length}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              <p className="mt-3 text-xs leading-5 text-muted">{dictionary.product.sizeChartNote}</p>
             </div>
-          ))}
-        </dl>
+          </details>
+
+          <details className="group rounded-none border-t border-line last:border-b">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
+              <span>{dictionary.product.detailsTitle}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className="size-5 shrink-0 text-ink transition-transform duration-200 group-open:rotate-180"
+              />
+            </summary>
+            <div className="space-y-3 pb-5 text-sm leading-6 text-muted">
+              <p>{dictionary.product.detailsBody}</p>
+              <dl className="grid grid-cols-2 gap-3 border-t border-hairline-soft pt-3 text-xs">
+                <div>
+                  <dt className="text-muted">{dictionary.product.sku}</dt>
+                  <dd className="mt-1 tracking-code font-medium text-ink">{activeSku}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted">{dictionary.product.season}</dt>
+                  <dd className="mt-1 font-medium tabular text-ink">{product.season}</dd>
+                </div>
+              </dl>
+            </div>
+          </details>
+
+          <details className="group rounded-none border-t border-line last:border-b">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
+              <span>{dictionary.product.shippingTitle}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className="size-5 shrink-0 text-ink transition-transform duration-200 group-open:rotate-180"
+              />
+            </summary>
+            <div className="space-y-2 pb-5 text-sm leading-6 text-muted">
+              <p>{dictionary.product.shippingBody}</p>
+              <p>{dictionary.product.returnsBody}</p>
+            </div>
+          </details>
+
+          <details className="group rounded-none border-t border-line last:border-b">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-medium text-ink [&::-webkit-details-marker]:hidden">
+              <span>{dictionary.product.careTitle}</span>
+              <ChevronDown
+                aria-hidden="true"
+                className="size-5 shrink-0 text-ink transition-transform duration-200 group-open:rotate-180"
+              />
+            </summary>
+            <p className="pb-5 text-sm leading-6 text-muted">{dictionary.product.careBody}</p>
+          </details>
+        </div>
       </div>
     </div>
   );
