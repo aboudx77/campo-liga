@@ -4,10 +4,12 @@
  * ghost-mannequin renders in .sop/studio-renders/.
  *
  * - Resize/crop to 900x1200 (3:4), WebP quality 86.
- * - Composite the club's authentic crest onto the left-chest shield.
  * - Derive the 9 missing kits with mask-aware fabric color grading so the
- *   warm studio backdrop (#EFEDE6) stays untouched and folds/micro-mesh
- *   survive every tint.
+ *   studio backdrop stays untouched and folds/micro-mesh survive every tint.
+ * - Neutralize the warm studio backdrop (#EFEDE6 / #F0ECE4) cleanly to pure
+ *   Nike Soft Cloud #F5F5F5 (rgb(245, 245, 245)) with feathered boundary
+ *   transition so white jerseys remain crisp with zero harsh edges.
+ * - Composite the club's authentic crest onto the left-chest shield.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -20,6 +22,7 @@ const OUT = path.join(ROOT, "public", "jerseys");
 
 const WIDTH = 900;
 const HEIGHT = 1200;
+const STUDIO_BG = [245, 245, 245];
 
 /** Shield bounding boxes measured from the source renders (864x1152 space). */
 const SHIELDS = {
@@ -126,7 +129,7 @@ function hueToRgb(p, q, t) {
 }
 
 function hslToRgb(h, s, l) {
-  h = ((h % 360) + 360) % 360 / 360;
+  h = (((h % 360) + 360) % 360) / 360;
   if (s === 0) {
     const v = Math.round(l * 255);
     return [v, v, v];
@@ -140,20 +143,47 @@ function hslToRgb(h, s, l) {
   ];
 }
 
+function estimateBackdrop(data, width, height, channels) {
+  const patch = 24;
+  const sum = [0, 0, 0];
+  let count = 0;
+  const corners = [
+    [0, 0],
+    [width - patch, 0],
+    [0, height - patch],
+    [width - patch, height - patch],
+  ];
+  for (const [x0, y0] of corners) {
+    for (let y = y0; y < y0 + patch; y += 1) {
+      for (let x = x0; x < x0 + patch; x += 1) {
+        const p = (y * width + x) * channels;
+        sum[0] += data[p];
+        sum[1] += data[p + 1];
+        sum[2] += data[p + 2];
+        count += 1;
+      }
+    }
+  }
+  return sum.map((value) => value / count);
+}
+
 /**
- * Flood-fill the warm studio backdrop from the frame border so grading never
- * bleeds onto #EFEDE6. Neutral, bright pixels connected to the edge qualify.
+ * Flood-fill the warm studio backdrop from the frame border using both
+ * distance from the corner studio swatch and its warm R>B signature,
+ * so cool-white jersey fabrics (#E6E6E9) are never entered.
  */
-function buildBackgroundMask(data, width, height, channels) {
+function buildBackgroundMask(data, width, height, channels, backdrop) {
   const mask = new Uint8Array(width * height);
   const stack = [];
   const isBackdrop = (i) => {
-    const r = data[i * channels];
-    const g = data[i * channels + 1];
-    const b = data[i * channels + 2];
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    return max - min <= 13 && min >= 176 && max >= 214;
+    const p = i * channels;
+    const r = data[p];
+    const g = data[p + 1];
+    const b = data[p + 2];
+    const dr = Math.abs(r - backdrop[0]);
+    const dg = Math.abs(g - backdrop[1]);
+    const db = Math.abs(b - backdrop[2]);
+    return dr <= 11 && dg <= 11 && db <= 12 && r - b >= 1;
   };
 
   for (let x = 0; x < width; x += 1) {
@@ -196,6 +226,108 @@ function buildBackgroundMask(data, width, height, channels) {
   return mask;
 }
 
+/**
+ * Neutralize connected studio backdrop pixels cleanly to pure Nike #F5F5F5
+ * (245, 245, 245) with a 2px feathered transition at the garment boundary.
+ */
+function neutralizeStudioBackdrop(data, mask, width, height, channels, backdrop) {
+  const total = width * height;
+  // Compute truncated distance-to-foreground (0 = foreground, 1..3 = bg distance)
+  const dist = new Uint8Array(total);
+  for (let i = 0; i < total; i += 1) {
+    if (!mask[i]) {
+      dist[i] = 0;
+      continue;
+    }
+    const x = i % width;
+    const y = (i - x) / width;
+    let nearFg = false;
+    for (let dy = -1; dy <= 1 && !nearFg; dy += 1) {
+      const ny = y + dy;
+      if (ny < 0 || ny >= height) continue;
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const nx = x + dx;
+        if (nx >= 0 && nx < width && !mask[ny * width + nx]) {
+          nearFg = true;
+          break;
+        }
+      }
+    }
+    dist[i] = nearFg ? 1 : 3;
+  }
+
+  // Mark distance-2 ring around distance-1 pixels for smooth 2px feather
+  for (let i = 0; i < total; i += 1) {
+    if (dist[i] !== 3) continue;
+    const x = i % width;
+    const y = (i - x) / width;
+    let nearOne = false;
+    for (let dy = -1; dy <= 1 && !nearOne; dy += 1) {
+      const ny = y + dy;
+      if (ny < 0 || ny >= height) continue;
+      for (let dx = -1; dx <= 1; dx += 1) {
+        const nx = x + dx;
+        if (nx >= 0 && nx < width && dist[ny * width + nx] === 1) {
+          nearOne = true;
+          break;
+        }
+      }
+    }
+    if (nearOne) dist[i] = 2;
+  }
+
+  for (let i = 0; i < total; i += 1) {
+    const p = i * channels;
+    if (dist[i] >= 3) {
+      data[p] = STUDIO_BG[0];
+      data[p + 1] = STUDIO_BG[1];
+      data[p + 2] = STUDIO_BG[2];
+    } else if (dist[i] === 2) {
+      const alpha = 0.88;
+      data[p] = Math.round(data[p] * (1 - alpha) + STUDIO_BG[0] * alpha);
+      data[p + 1] = Math.round(data[p + 1] * (1 - alpha) + STUDIO_BG[1] * alpha);
+      data[p + 2] = Math.round(data[p + 2] * (1 - alpha) + STUDIO_BG[2] * alpha);
+    } else if (dist[i] === 1) {
+      const alpha = 0.58;
+      data[p] = Math.round(data[p] * (1 - alpha) + STUDIO_BG[0] * alpha);
+      data[p + 1] = Math.round(data[p + 1] * (1 - alpha) + STUDIO_BG[1] * alpha);
+      data[p + 2] = Math.round(data[p + 2] * (1 - alpha) + STUDIO_BG[2] * alpha);
+    } else {
+      // Foreground pixel right adjacent to backdrop: suppress warm beige fringe only
+      const x = i % width;
+      const y = (i - x) / width;
+      let touchesBg = false;
+      for (let dy = -1; dy <= 1 && !touchesBg; dy += 1) {
+        const ny = y + dy;
+        if (ny < 0 || ny >= height) continue;
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const nx = x + dx;
+          if (nx >= 0 && nx < width && mask[ny * width + nx]) {
+            touchesBg = true;
+            break;
+          }
+        }
+      }
+      if (touchesBg) {
+        const r = data[p];
+        const g = data[p + 1];
+        const b = data[p + 2];
+        const delta = Math.max(
+          Math.abs(r - backdrop[0]),
+          Math.abs(g - backdrop[1]),
+          Math.abs(b - backdrop[2]),
+        );
+        if (delta <= 18 && r - b >= 2) {
+          const alpha = clamp((18 - delta) / 18, 0, 0.45);
+          data[p] = Math.round(r * (1 - alpha) + STUDIO_BG[0] * alpha);
+          data[p + 1] = Math.round(g * (1 - alpha) + STUDIO_BG[1] * alpha);
+          data[p + 2] = Math.round(b * (1 - alpha) + STUDIO_BG[2] * alpha);
+        }
+      }
+    }
+  }
+}
+
 function applyHueGrade(data, mask, channels, { range, targetHue, satBoost }) {
   const [lo, hi] = range;
   for (let i = 0; i < mask.length; i += 1) {
@@ -211,36 +343,11 @@ function applyHueGrade(data, mask, channels, { range, targetHue, satBoost }) {
   }
 }
 
-function estimateBackdrop(data, width, height, channels) {
-  const patch = 24;
-  const sum = [0, 0, 0];
-  let count = 0;
-  const corners = [
-    [0, 0],
-    [width - patch, 0],
-    [0, height - patch],
-    [width - patch, height - patch],
-  ];
-  for (const [x0, y0] of corners) {
-    for (let y = y0; y < y0 + patch; y += 1) {
-      for (let x = x0; x < x0 + patch; x += 1) {
-        const p = (y * width + x) * channels;
-        sum[0] += data[p];
-        sum[1] += data[p + 1];
-        sum[2] += data[p + 2];
-        count += 1;
-      }
-    }
-  }
-  return sum.map((value) => value / count);
-}
-
 /**
  * Luminance-preserving fabric tint. Strength is driven by the pixel's distance
- * from the flat studio backdrop, so the warm #EFEDE6 floor is never touched
- * even when a jersey is bright white and a hard matte would leak.
+ * from the flat studio backdrop and masked so the backdrop is never touched.
  */
-function applyTint(data, channels, hex, strength, backdrop) {
+function applyTint(data, mask, channels, hex, strength, backdrop) {
   const target = [
     parseInt(hex.slice(1, 3), 16),
     parseInt(hex.slice(3, 5), 16),
@@ -253,6 +360,7 @@ function applyTint(data, channels, hex, strength, backdrop) {
   };
 
   for (let i = 0; i < data.length / channels; i += 1) {
+    if (mask[i]) continue;
     const p = i * channels;
     const r = data[p];
     const g = data[p + 1];
@@ -299,9 +407,6 @@ async function crestLayers(slug, shield) {
     .png()
     .toBuffer();
 
-  // Build a real alpha silhouette for the contact shadow: raw RGBA where the
-  // crest's own alpha drives a soft dark ghost (blur only spreads pixels that
-  // actually exist, so no opaque square is ever stamped on the fabric).
   const { data: crestRaw, info: crestInfo } = await sharp(crest)
     .ensureAlpha()
     .raw()
@@ -339,14 +444,16 @@ async function main() {
 
   for (const recipe of RECIPES) {
     const base = await loadBase(recipe.base);
-    const mask = buildBackgroundMask(base.data, base.width, base.height, base.channels);
+    const backdrop = estimateBackdrop(base.data, base.width, base.height, base.channels);
+    const mask = buildBackgroundMask(base.data, base.width, base.height, base.channels, backdrop);
 
     if (recipe.grade?.type === "hue") {
       applyHueGrade(base.data, mask, base.channels, recipe.grade);
     } else if (recipe.grade?.type === "tint") {
-      const backdrop = estimateBackdrop(base.data, base.width, base.height, base.channels);
-      applyTint(base.data, base.channels, recipe.grade.hex, recipe.grade.strength, backdrop);
+      applyTint(base.data, mask, base.channels, recipe.grade.hex, recipe.grade.strength, backdrop);
     }
+
+    neutralizeStudioBackdrop(base.data, mask, base.width, base.height, base.channels, backdrop);
 
     const graded = await sharp(base.data, {
       raw: { width: base.width, height: base.height, channels: base.channels },
@@ -361,13 +468,12 @@ async function main() {
     const destination = path.join(OUT, `${recipe.slug}.webp`);
     await sharp(graded)
       .composite([layers.shadowLayer, layers.crestLayer])
-      .webp({ quality: 86, effort: 6 })
+      .webp({ quality: 88, effort: 6 })
       .toFile(destination);
 
     results.push({ slug: recipe.slug, base: recipe.base, crest: recipe.crest, crestPx: layers.size });
   }
 
-  // Remove the legacy flat vector masters so no cartoon art remains.
   const legacy = (await fs.readdir(OUT)).filter((name) => name.endsWith(".svg"));
   for (const name of legacy) await fs.unlink(path.join(OUT, name));
 

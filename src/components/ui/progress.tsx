@@ -9,6 +9,7 @@ type ProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
 
 export function Progress({ value, label, className, showTrackLabel, ...props }: ProgressProps) {
   const clamped = Math.max(0, Math.min(100, Math.round(value)));
+  const complete = clamped >= 100;
 
   return (
     <div className={cn("space-y-2", className)} {...props}>
@@ -18,10 +19,13 @@ export function Progress({ value, label, className, showTrackLabel, ...props }: 
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={clamped}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-line"
+        className="h-0.5 w-full overflow-hidden rounded-none bg-hairline-soft"
       >
         <div
-          className="h-full rounded-full bg-accent transition-[width] duration-300 ease-out"
+          className={cn(
+            "h-full rounded-none transition-[width] duration-300 ease-out",
+            complete ? "bg-success" : "bg-ink",
+          )}
           style={{ width: `${clamped}%` }}
         />
       </div>

@@ -24,10 +24,10 @@
 - **RTL Enabled:** `yes` (Arabic is the default RTL experience; Turkish renders LTR; layout uses logical CSS properties throughout; instant language switch preserves the current route)
 
 ### 4. Art Direction & Color Architecture
-- **Art Direction:** `editorial-corporate` (sports editorial: high-contrast, clean surfaces, strong typographic hierarchy, jersey photography presented on a calm stage)
-- **Color System:** `60-30-10` (Bernabéu Editorial direction #1, approved in `docs/color-directions.html`)
-- **Palette Tokens (Hex/OKLCH):** 60% canvas `#F7F6F2`, surface `#FFFFFF`, stage `#EFEDE6`, border-subtle `#E4E1D8`; 30% ink-primary `#111318`, dark-surface `#1E222B`, ink-muted `#5B616E`; 10% accent-primary `#E62E25`, accent-hover `#C9231B`, accent-soft `#FFF0EF`; status success `#15803D`, warning `#B45309`, error `#B91C1C`, info `#1D4ED8`
-- **WCAG AA Compliance Commitment:** Confirmed (body text >= 4.5:1, large text and UI >= 3:1; accent `#E62E25` on white verified at 4.6:1; muted ink `#5B616E` on canvas verified >= 5.8:1)
+- **Art Direction:** `nike-athletic-monochrome` (photography-first gallery retail: 95% pure monochrome chrome, zero-radius containers, pill controls, extreme display-to-UI scale contrast, color carried exclusively by jersey photography, authentic club crests, and semantic signals; documented in `DESIGN.md`)
+- **Color System:** `DESIGN.md` monochrome token ladder (`#FFFFFF` canvas, `#F5F5F5` soft-cloud studio stage, `#111111` jet black ink/CTA)
+- **Palette Tokens (Hex/OKLCH):** Canvas `#FFFFFF`, surface `#FFFFFF`, studio stage `#F5F5F5` (soft-cloud), ink-primary / dark-surface `#111111`, charcoal `#39393B`, ink-muted `#707072`, stone `#9E9EA0`, hairline `#CACACB`, hairline-soft `#E5E5E5`; semantic crimson `#D30005` (sale/error only), status success `#007D48`, warning `#B45309`, info `#1D4ED8`
+- **WCAG AA Compliance Commitment:** Confirmed (body text >= 4.5:1, large text and UI >= 3:1; ink `#111111` on `#FFFFFF` = 18.8:1; muted `#707072` on `#FFFFFF` = 4.95:1; sale `#D30005` on `#FFFFFF` = 5.4:1; success `#007D48` on `#FFFFFF` = 5.1:1)
 - **Whitelisted Gradients (Optional):** none
 
 ### 5. Conversion Endpoint

@@ -7,7 +7,7 @@ import type {
 import { cn } from "@/lib/utils/cn";
 
 export const fieldControlStyles =
-  "w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink shadow-[inset_0_1px_0_rgba(17,19,24,0.02)] outline-none transition-colors placeholder:text-muted focus:border-ink focus:ring-2 focus:ring-ink/10 disabled:cursor-not-allowed disabled:bg-stage disabled:text-muted";
+  "w-full rounded-none border border-line bg-canvas px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-ink focus:ring-1 focus:ring-ink disabled:cursor-not-allowed disabled:bg-stage disabled:text-muted";
 
 type FieldProps = {
   label: string;
@@ -34,18 +34,21 @@ export function Field({
 
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={htmlFor} className="flex items-baseline justify-between gap-3 text-sm font-medium text-ink">
+      <label
+        htmlFor={htmlFor}
+        className="flex items-baseline justify-between gap-3 text-sm font-medium text-ink"
+      >
         <span>
           {label}
-          {required ? <span className="ms-1 text-accent">*</span> : null}
+          {required ? <span className="ms-1 text-sale">*</span> : null}
         </span>
         {!required && optionalLabel ? (
-          <span className="text-[11px] font-normal text-muted">{optionalLabel}</span>
+          <span className="text-xs font-normal text-muted">{optionalLabel}</span>
         ) : null}
       </label>
       {children}
       {error ? (
-        <p id={descriptionId} className="text-xs font-medium text-error" role="alert">
+        <p id={descriptionId} className="text-xs font-medium text-sale" role="alert">
           {error}
         </p>
       ) : hint ? (

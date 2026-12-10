@@ -1,25 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  /* 60 / 30 / 10 — Bernabéu Editorial */
-  --bg-canvas: #f7f6f2; /* 60% */
-  --bg-surface: #ffffff; /* 30% */
-  --bg-stage: #f0ece4; /* matches the studio jersey backdrop */
-  --border-subtle: #e4e1d8;
-  --hairline: rgb(17 19 24 / 0.08);
-  --ink-primary: #111318; /* 30% */
-  --surface-dark: #1e222b;
-  --ink-muted: #5b616e;
-  --brand-accent: #e62e25; /* 10% brand moments */
-  --accent-primary: #b9231b; /* AA-safe interactive accent */
-  --accent-hover: #991b14;
-  --accent-soft: #fff0ef;
-  --status-success: #15803d;
+  /* Nike-Adapted Monochrome Athletic Commerce System (DESIGN.md) */
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-stage: #f5f5f5;
+  --border-subtle: #cacacb;
+  --hairline: #cacacb;
+  --hairline-soft: #e5e5e5;
+  --ink-primary: #111111;
+  --surface-dark: #111111;
+  --ink-charcoal: #39393b;
+  --ink-muted: #707072;
+  --ink-stone: #9e9ea0;
+  --brand-accent: #d30005;
+  --accent-primary: #111111;
+  --accent-hover: #39393b;
+  --accent-soft: #f5f5f5;
+  --status-success: #007d48;
   --status-warning: #b45309;
-  --status-error: #b91c1c;
+  --status-error: #d30005;
   --status-info: #1d4ed8;
   --font-stack-ar: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif;
-  --font-stack-latin: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font-stack-latin: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-stack-campaign: "Bebas Neue", "Inter", system-ui, sans-serif;
   --font-stack-mono: "JetBrains Mono", "Courier New", monospace;
 }
 
@@ -27,11 +31,16 @@
   --color-canvas: var(--bg-canvas);
   --color-surface: var(--bg-surface);
   --color-stage: var(--bg-stage);
+  --color-soft-cloud: var(--bg-stage);
   --color-line: var(--border-subtle);
   --color-hairline: var(--hairline);
+  --color-hairline-soft: var(--hairline-soft);
   --color-ink: var(--ink-primary);
   --color-dark: var(--surface-dark);
+  --color-charcoal: var(--ink-charcoal);
   --color-muted: var(--ink-muted);
+  --color-stone: var(--ink-stone);
+  --color-sale: var(--brand-accent);
   --color-brand: var(--brand-accent);
   --color-accent: var(--accent-primary);
   --color-accent-hover: var(--accent-hover);
@@ -42,35 +51,32 @@
   --color-info: var(--status-info);
   --font-sans: var(--font-stack-ar);
   --font-latin: var(--font-stack-latin);
+  --font-campaign: var(--font-stack-campaign);
   --font-mono: var(--font-stack-mono);
 
   /* Typography scale */
-  --text-display: clamp(2.75rem, 7vw, 5.25rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.035em;
-  --text-h1: clamp(2.25rem, 4.5vw, 3.5rem);
-  --text-h1--line-height: 1.08;
-  --text-h1--letter-spacing: -0.03em;
-  --text-h2: clamp(1.75rem, 3vw, 2.5rem);
-  --text-h2--line-height: 1.15;
-  --text-h2--letter-spacing: -0.02em;
-  --text-h3: clamp(1.25rem, 2vw, 1.5rem);
+  --text-display: clamp(2.75rem, 6.5vw, 5.5rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: clamp(2rem, 3.5vw, 2.75rem);
+  --text-h1--line-height: 1.12;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.5rem, 2.5vw, 2rem);
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.015em;
+  --text-h3: clamp(1.125rem, 1.5vw, 1.375rem);
   --text-h3--line-height: 1.3;
 
-  /* Shape & depth — layered, always low alpha */
-  --radius-xs: 0.375rem;
-  --radius-card: 1.25rem;
-  --radius-pill: 999px;
-  --shadow-card:
-    0 1px 1px rgb(17 19 24 / 0.04), 0 2px 2px rgb(17 19 24 / 0.03),
-    0 4px 4px rgb(17 19 24 / 0.025), 0 8px 8px rgb(17 19 24 / 0.02);
-  --shadow-lift:
-    0 2px 2px rgb(17 19 24 / 0.04), 0 8px 12px -6px rgb(17 19 24 / 0.08),
-    0 20px 40px -24px rgb(17 19 24 / 0.18);
+  /* Strict Two-Shape Law: 0px containers, 9999px interactive pills, 0px shadows */
+  --radius-xs: 0px;
+  --radius-card: 0px;
+  --radius-pill: 9999px;
+  --shadow-card: none;
+  --shadow-lift: none;
 
   /* Rhythm & motion */
-  --spacing-gutter: 1.25rem;
-  --spacing-section: clamp(4rem, 8vw, 7rem);
+  --spacing-gutter: 0.75rem;
+  --spacing-section: clamp(2.5rem, 5vw, 3rem);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-stage: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -113,18 +119,20 @@ p {
   text-wrap: pretty;
 }
 
-/* Arabic script never takes negative tracking; its letterforms need the room. */
+/* Arabic script never takes negative tracking; its letterforms need room to join. */
 html[dir="rtl"] h1,
 html[dir="rtl"] h2,
 html[dir="rtl"] h3,
 html[dir="rtl"] .text-display,
 html[dir="rtl"] .text-h1,
-html[dir="rtl"] .text-h2 {
+html[dir="rtl"] .text-h2,
+html[dir="rtl"] .text-h3,
+html[dir="rtl"] .display-campaign {
   letter-spacing: 0 !important;
 }
 
 html[dir="rtl"] .text-display {
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
 html[dir="rtl"] .text-h1,
@@ -138,40 +146,71 @@ html[dir="rtl"] .tracking-tighter {
 }
 
 ::selection {
-  background-color: var(--brand-accent);
+  background-color: var(--ink-primary);
   color: #ffffff;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 3px;
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
 }
 
 @layer components {
-  .card-surface {
-    background-color: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-card);
+  .display-campaign {
+    font-family: var(--font-stack-campaign);
+    font-weight: 400;
+    font-size: clamp(3.25rem, 7vw, 6rem);
+    line-height: 0.9;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
   }
 
-  /* The quiet studio frame that wraps photorealistic jersey photography. */
+  html[dir="rtl"] .display-campaign {
+    font-family: var(--font-stack-ar);
+    font-weight: 700;
+    font-size: clamp(2.75rem, 6vw, 4.75rem);
+    line-height: 1.15;
+    text-transform: none;
+    letter-spacing: 0 !important;
+  }
+
+  .card-surface {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--hairline-soft);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Seamless neutral studio stage for photorealistic jersey photography — zero borders/shadows. */
   .studio-frame {
     background-color: var(--bg-stage);
-    outline: 1px solid var(--hairline);
-    outline-offset: -1px;
   }
 
   .stage-spotlight {
-    background:
-      linear-gradient(to bottom, rgb(255 255 255 / 0.45), transparent 42%),
-      var(--bg-stage);
+    background-color: var(--bg-stage);
   }
 
-  /* One shared hover discipline: surface + hairline + elevation only. */
+  .nav-inset-hairline {
+    box-shadow: inset 0 -1px 0 var(--hairline-soft);
+  }
+
+  .press-tactile {
+    transition:
+      transform 150ms ease,
+      opacity 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .press-tactile:active {
+    transform: scale(0.96);
+    opacity: 0.8;
+  }
+
+  /* Flat hairline hover discipline: border/background shift only, never lift shadows. */
   .surface-hover {
-    transition-property: background-color, border-color, box-shadow, transform;
-    transition-duration: 200ms;
+    transition-property: background-color, border-color, color;
+    transition-duration: 150ms;
     transition-timing-function: var(--ease-out);
   }
 }
@@ -179,8 +218,7 @@ html[dir="rtl"] .tracking-tighter {
 @media (hover: hover) and (pointer: fine) {
   .surface-hover:hover {
     background-color: var(--bg-surface);
-    border-color: var(--border-subtle);
-    box-shadow: var(--shadow-lift);
+    border-color: var(--ink-primary);
   }
 }
 
@@ -195,6 +233,11 @@ html[dir="rtl"] .tracking-tighter {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .press-tactile:active {
+    transform: none;
+    opacity: 1;
+  }
+
   *,
   *::before,
   *::after {
