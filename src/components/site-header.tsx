@@ -4,10 +4,10 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Menu, PackageSearch, Search, ShieldCheck, ShoppingBag, UserRound, X } from "lucide-react";
 import { useCartHydrated, useCartStore } from "@/stores/cart";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import type { Locale } from "@/lib/i18n/config";
+import { localeDirection, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils/cn";
 import type { User } from "@/lib/services/types";
 
@@ -30,6 +30,11 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+    document.documentElement.dir = localeDirection[locale];
+  }, [locale]);
 
   useEffect(() => {
     let active = true;
@@ -102,51 +107,8 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
 
   return (
     <>
-      <div className="h-9 rounded-none bg-stage">
-        <div className="mx-auto flex h-9 w-full max-w-[1440px] items-center justify-end gap-3 px-4 text-xs font-medium text-ink sm:px-6 lg:px-10">
-          <Link
-            href={switchedPath}
-            hrefLang={otherLocale}
-            className="transition-colors duration-150 hover:text-charcoal"
-          >
-            {otherLocale === "ar" ? "العربية" : "Türkçe"}
-          </Link>
-          <span aria-hidden="true" className="text-line">
-            |
-          </span>
-          <Link
-            href={`/${locale}/track`}
-            className="transition-colors duration-150 hover:text-charcoal"
-          >
-            {dictionary.nav.track}
-          </Link>
-          <span aria-hidden="true" className="text-line">
-            |
-          </span>
-          <Link
-            href={accountHref}
-            className="max-w-28 truncate transition-colors duration-150 hover:text-charcoal"
-          >
-            {accountLabel}
-          </Link>
-          {user?.role === "admin" ? (
-            <>
-              <span aria-hidden="true" className="text-line">
-                |
-              </span>
-              <Link
-                href={`/${locale}/admin`}
-                className="transition-colors duration-150 hover:text-charcoal"
-              >
-                {dictionary.nav.admin}
-              </Link>
-            </>
-          ) : null}
-        </div>
-      </div>
-
       <header className="sticky top-0 z-40 rounded-none bg-canvas nav-inset-hairline">
-        <div className="mx-auto flex h-[60px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
           <Link
             href={`/${locale}`}
             className="flex shrink-0 items-center gap-2.5"
@@ -172,7 +134,7 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
             </span>
           </Link>
 
-          <nav aria-label={dictionary.nav.menu} className="hidden items-center gap-7 lg:flex">
+          <nav aria-label={dictionary.nav.menu} className="hidden items-center gap-6 lg:flex">
             {navItems.map((item) => {
               const isActive = item.matchExact && pathname === item.href;
               return (
@@ -180,7 +142,7 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "inline-flex h-[60px] items-center border-b-2 text-base font-medium text-ink transition-colors duration-150",
+                    "inline-flex h-16 items-center border-b-2 text-[15px] font-medium text-ink transition-colors duration-150",
                     isActive ? "border-ink" : "border-transparent hover:border-ink",
                   )}
                 >
@@ -190,11 +152,11 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-1.5">
             <form
               onSubmit={handleSearchSubmit}
               role="search"
-              className="hidden h-10 w-44 items-center rounded-[24px] bg-stage px-3.5 transition-all duration-150 focus-within:w-60 focus-within:ring-2 focus-within:ring-ink md:flex lg:w-52"
+              className="hidden h-9 w-40 items-center rounded-[24px] bg-stage px-3 transition-all duration-150 focus-within:w-52 focus-within:ring-2 focus-within:ring-ink xl:flex"
             >
               <Search aria-hidden="true" className="size-4 shrink-0 text-ink" />
               <input
@@ -203,9 +165,53 @@ export function SiteHeader({ locale }: SiteHeaderProps) {
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder={dictionary.nav.searchPlaceholder}
                 aria-label={dictionary.nav.search}
-                className="ms-2 w-full bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none"
+                className="ms-2 w-full bg-transparent text-xs text-ink placeholder:text-muted focus:outline-none"
               />
             </form>
+
+            <Link
+              href={`/${locale}/track`}
+              className={cn(
+                "hidden h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors duration-150 hover:bg-stage hover:text-ink md:inline-flex",
+                pathname === `/${locale}/track` ? "bg-stage text-ink" : "text-muted",
+              )}
+            >
+              <PackageSearch aria-hidden="true" className="size-3.5 shrink-0" />
+              <span>{dictionary.nav.track}</span>
+            </Link>
+
+            {/* Full navigation ensures clean <html> dir/lang switch across [locale] root layouts */}
+            <a
+              href={switchedPath}
+              hrefLang={otherLocale}
+              className="inline-flex h-9 items-center rounded-full px-2.5 text-xs font-medium text-muted transition-colors duration-150 hover:bg-stage hover:text-ink"
+              aria-label={dictionary.common.language}
+            >
+              <span className="sm:hidden">{otherLocale === "ar" ? "AR" : "TR"}</span>
+              <span className="hidden sm:inline">
+                {otherLocale === "ar" ? "العربية" : "Türkçe"}
+              </span>
+            </a>
+
+            <Link
+              href={accountHref}
+              prefetch={false}
+              className="hidden h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-ink transition-colors duration-150 hover:bg-stage sm:inline-flex"
+            >
+              <UserRound aria-hidden="true" className="size-4 shrink-0" />
+              <span className="max-w-24 truncate">{accountLabel}</span>
+            </Link>
+
+            {user?.role === "admin" ? (
+              <Link
+                href={`/${locale}/admin`}
+                prefetch={false}
+                className="hidden h-9 items-center gap-1.5 rounded-full bg-stage px-3 text-xs font-medium text-ink transition-colors duration-150 hover:bg-hairline-soft md:inline-flex"
+              >
+                <ShieldCheck aria-hidden="true" className="size-3.5 shrink-0" />
+                <span>{dictionary.nav.admin}</span>
+              </Link>
+            ) : null}
 
             <button
               type="button"

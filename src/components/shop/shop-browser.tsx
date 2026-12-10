@@ -451,7 +451,7 @@ export function ShopBrowser({ locale, products, initialStock }: ShopBrowserProps
 
   return (
     <div>
-      <div className="sticky top-[60px] z-30 bg-canvas nav-inset-hairline">
+      <div className="sticky top-16 z-30 bg-canvas nav-inset-hairline">
         <div className="mx-auto flex min-h-14 w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
           <h1 className="text-2xl font-medium text-ink">
             {dictionary.shop.title}{" "}
@@ -505,7 +505,7 @@ export function ShopBrowser({ locale, products, initialStock }: ShopBrowserProps
         <div className="flex items-start gap-10">
           {railOpen ? (
             <aside className="hidden w-[240px] shrink-0 rounded-none bg-canvas lg:block">
-              <div className="sticky top-[128px] max-h-[calc(100vh-144px)] overflow-y-auto pe-2">
+              <div className="sticky top-[132px] max-h-[calc(100vh-148px)] overflow-y-auto pe-2">
                 {renderFilterControls(false)}
               </div>
             </aside>

@@ -279,7 +279,7 @@
     "district": "İlçe",
     "addressLine": "Açık Adres",
     "postalCode": "Posta Kodu",
-    "notes": "Teslimat notu (isteğe bağlı)",
+    "notes": "Teslimat notu",
     "saveAddress": "Adresi hesabıma kaydet",
     "placeOrder": "Siparişi Onayla ve Öde",
     "processing": "Sipariş hazırlanıyor…",

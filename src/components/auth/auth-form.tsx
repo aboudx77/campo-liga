@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff, ShieldCheck, UserRound } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -21,7 +21,6 @@ type AuthFormProps = {
 
 export function AuthForm({ locale, mode, demoMode }: AuthFormProps) {
   const dictionary = getDictionary(locale);
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const [fullName, setFullName] = useState("");
@@ -35,8 +34,7 @@ export function AuthForm({ locale, mode, demoMode }: AuthFormProps) {
 
   const finish = (user: User) => {
     const fallback = user.role === "admin" ? `/${locale}/admin` : `/${locale}/account`;
-    router.push(returnTo ?? fallback);
-    router.refresh();
+    window.location.assign(returnTo ?? fallback);
   };
 
   const submit = async (event: FormEvent) => {

@@ -114,7 +114,9 @@ export default async function AccountPage({ params }: AccountPageProps) {
                     {savedAddress.district}, {savedAddress.city}
                     {savedAddress.postalCode ? ` ${savedAddress.postalCode}` : ""}
                   </p>
-                  <p>{savedAddress.phone}</p>
+                  <p dir="ltr" className="inline-block font-mono text-xs text-muted">
+                    {savedAddress.phone}
+                  </p>
                 </address>
               </div>
             ) : null}

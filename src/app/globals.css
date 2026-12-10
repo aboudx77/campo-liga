@@ -85,38 +85,50 @@
   --duration-slow: 420ms;
 }
 
-* {
-  border-color: var(--border-subtle);
-}
+@layer base {
+  * {
+    border-color: var(--border-subtle);
+  }
 
-html {
-  background-color: var(--bg-canvas);
-  color: var(--ink-primary);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  scroll-behavior: smooth;
-}
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
 
-body {
-  min-height: 100dvh;
-  background-color: var(--bg-canvas);
-  color: var(--ink-primary);
-  font-family: var(--font-stack-ar);
-}
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-stack-ar);
+  }
 
-html[lang="tr"] body {
-  font-family: var(--font-stack-latin);
-}
+  html[lang="tr"] body {
+    font-family: var(--font-stack-latin);
+  }
 
-h1,
-h2,
-h3 {
-  text-wrap: balance;
-}
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 
-p {
-  text-wrap: pretty;
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--ink-primary);
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 2px;
+  }
 }
 
 /* Arabic script never takes negative tracking; its letterforms need room to join. */
@@ -143,16 +155,6 @@ html[dir="rtl"] .text-h2 {
 html[dir="rtl"] .tracking-tight,
 html[dir="rtl"] .tracking-tighter {
   letter-spacing: 0 !important;
-}
-
-::selection {
-  background-color: var(--ink-primary);
-  color: #ffffff;
-}
-
-:focus-visible {
-  outline: 2px solid var(--ink-primary);
-  outline-offset: 2px;
 }
 
 @layer components {

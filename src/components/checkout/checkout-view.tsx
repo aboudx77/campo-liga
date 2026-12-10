@@ -400,10 +400,12 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                   <Input
                     id="co-phone"
                     type="tel"
+                    dir="ltr"
                     value={customer.phone}
                     onChange={(event) => update("phone", event.target.value)}
                     autoComplete="tel"
                     placeholder="+90 5xx xxx xx xx"
+                    className="text-start"
                     required
                   />
                 </Field>
@@ -417,9 +419,11 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
                   <Input
                     id="co-email"
                     type="email"
+                    dir="ltr"
                     value={customer.email}
                     onChange={(event) => update("email", event.target.value)}
                     autoComplete="email"
+                    className="text-start"
                     required
                   />
                 </Field>
@@ -563,7 +567,7 @@ export function CheckoutView({ locale, user, initialCustomer }: CheckoutViewProp
             })}
           </ul>
 
-          <div className="mt-5 rounded-none border border-hairline-soft bg-canvas p-3.5">
+          <div className="mt-5 border-y border-hairline-soft py-4">
             <Progress
               value={progress}
               label={dictionary.cart.freeShippingProgress.replace("{amount}", "")}

@@ -89,7 +89,7 @@ Typography pairs extreme editorial impact in hero billboards with disciplined, l
 - **Section Rhythm:** `48px` vertical cadence on desktop (`32px` tablet, `24px` mobile).
 - **Container Max Width:** `1440px` (`max-w-[1440px]`) with responsive horizontal padding (`px-4 sm:px-6 lg:px-10`).
 - **PLP Product Grid:** `3-up` on desktop (`4-up` when filter rail is collapsed), `2-up` on tablet (`<=1023px`), `1-up` on mobile (`<=599px`) with tight `12px` horizontal gutters (`gap-x-3 gap-y-10`).
-- **Two-Tier Header:** `36px` (`h-9`) `#F5F5F5` utility bar above a `60px` `#FFFFFF` primary navigation bar with `.nav-inset-hairline` (`box-shadow: inset 0 -1px 0 var(--hairline-soft)`).
+- **Unified Single-Row Header:** `64px` (`h-16`) `#FFFFFF` sticky navigation bar with `.nav-inset-hairline` (`box-shadow: inset 0 -1px 0 var(--hairline-soft)`), combining brand mark, centered category nav, inline search pill, quiet utility links (`Track Order`, locale switch, `Account`), and circular bag icon with zero extra top strip.
 
 ---
 

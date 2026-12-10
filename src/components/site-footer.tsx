@@ -39,8 +39,12 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <FooterLink href={`/${locale}/policies/shipping`}>
               {dictionary.footer.shippingPolicy}
             </FooterLink>
-            <FooterLink href={`/${locale}/account`}>{dictionary.footer.account}</FooterLink>
-            <FooterLink href={`/${locale}/admin`}>{dictionary.footer.admin}</FooterLink>
+            <FooterLink href={`/${locale}/account`} prefetch={false}>
+              {dictionary.footer.account}
+            </FooterLink>
+            <FooterLink href={`/${locale}/admin`} prefetch={false}>
+              {dictionary.footer.admin}
+            </FooterLink>
           </FooterColumn>
 
           <FooterColumn title={dictionary.footer.legalTitle}>
@@ -61,7 +65,9 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </p>
           </div>
           <div className="flex items-center gap-3 font-medium">
-            <Link
+            {/* Full document navigation guarantees atomic <html> dir/lang switch across [locale] root layouts */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
               href="/ar"
               hrefLang="ar"
               className={cn(
@@ -70,11 +76,12 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               )}
             >
               العربية
-            </Link>
+            </a>
             <span aria-hidden="true" className="text-line">
               /
             </span>
-            <Link
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a
               href="/tr"
               hrefLang="tr"
               className={cn(
@@ -83,7 +90,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               )}
             >
               Türkçe
-            </Link>
+            </a>
           </div>
         </div>
       </div>
@@ -100,11 +107,20 @@ function FooterColumn({ title, children }: { title: string; children: React.Reac
   );
 }
 
-function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+function FooterLink({
+  href,
+  prefetch,
+  children,
+}: {
+  href: string;
+  prefetch?: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <li>
       <Link
         href={href}
+        prefetch={prefetch}
         className="text-sm font-medium text-muted transition-colors duration-150 hover:text-ink"
       >
         {children}

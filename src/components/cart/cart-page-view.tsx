@@ -60,12 +60,12 @@ export function CartPageView({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
+    <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
       <ul className="divide-y divide-hairline-soft rounded-none border-t border-b border-line bg-canvas">
         {items.map((item) => {
           const name = locale === "ar" ? item.nameAr : item.nameTr;
           return (
-            <li key={item.sku} className="flex gap-4 py-5 sm:gap-5 sm:py-6">
+            <li key={item.sku} className="flex gap-4 py-6 sm:gap-5">
               <Link href={`/${locale}/product/${item.productSlug}`} className="w-24 shrink-0 sm:w-28">
                 <JerseyImage
                   src={item.image}
@@ -74,8 +74,8 @@ export function CartPageView({ locale }: { locale: Locale }) {
                   sizes="112px"
                 />
               </Link>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 sm:flex-row">
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
                   <div className="min-w-0">
                     <Link
                       href={`/${locale}/product/${item.productSlug}`}
@@ -89,32 +89,33 @@ export function CartPageView({ locale }: { locale: Locale }) {
                     </p>
                     <p className="mt-1 tracking-code text-[11px] uppercase text-muted">{item.sku}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => removeItem(item.sku)}
-                    aria-label={`${dictionary.cart.remove}: ${name}`}
-                    className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-stage hover:text-sale"
-                  >
-                    <Trash2 aria-hidden="true" className="size-4" />
-                  </button>
+
+                  <div className="flex items-center gap-3">
+                    <QuantityStepper
+                      value={item.quantity}
+                      max={Math.max(1, item.maxStock)}
+                      onChange={(quantity) => setQuantity(item.sku, quantity)}
+                      decreaseLabel={locale === "ar" ? "تقليل الكمية" : "Adedi azalt"}
+                      increaseLabel={locale === "ar" ? "زيادة الكمية" : "Adedi artır"}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.sku)}
+                      aria-label={`${dictionary.cart.remove}: ${name}`}
+                      className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition-colors duration-150 hover:bg-stage hover:text-sale"
+                    >
+                      <Trash2 aria-hidden="true" className="size-4" />
+                    </button>
+                  </div>
                 </div>
 
-                <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-4">
-                  <QuantityStepper
-                    value={item.quantity}
-                    max={Math.max(1, item.maxStock)}
-                    onChange={(quantity) => setQuantity(item.sku, quantity)}
-                    decreaseLabel={locale === "ar" ? "تقليل الكمية" : "Adedi azalt"}
-                    increaseLabel={locale === "ar" ? "زيادة الكمية" : "Adedi artır"}
-                  />
-                  <div className="text-end">
-                    <p className="text-base font-semibold tabular-nums text-ink">
-                      {formatKurus(locale, item.priceKurus * item.quantity)}
-                    </p>
-                    <p className="text-xs tabular-nums text-muted">
-                      {formatKurus(locale, item.priceKurus)} {dictionary.common.perItem}
-                    </p>
-                  </div>
+                <div className="flex shrink-0 items-baseline justify-between gap-2 sm:flex-col sm:items-end sm:justify-start sm:text-end">
+                  <p className="text-base font-semibold tabular-nums text-ink">
+                    {formatKurus(locale, item.priceKurus * item.quantity)}
+                  </p>
+                  <p className="text-xs tabular-nums text-muted">
+                    {formatKurus(locale, item.priceKurus)} {dictionary.common.perItem}
+                  </p>
                 </div>
               </div>
             </li>
@@ -122,11 +123,11 @@ export function CartPageView({ locale }: { locale: Locale }) {
         })}
       </ul>
 
-      <aside className="lg:sticky lg:top-28 lg:self-start">
+      <aside className="lg:sticky lg:top-24 lg:self-start">
         <div className="rounded-none bg-stage p-6">
           <h2 className="text-lg font-medium text-ink">{dictionary.checkout.summaryTitle}</h2>
 
-          <div className="mt-4 rounded-none border border-hairline-soft bg-canvas p-4">
+          <div className="mt-4 border-b border-hairline-soft pb-5">
             <Progress
               value={progress}
               label={dictionary.cart.freeShippingProgress.replace("{amount}", "")}
